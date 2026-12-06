@@ -12,7 +12,7 @@
   <!-- Floating Pill Navigation (Apple HIG) -->
   <header class="site-nav-wrapper">
     <div class="site-nav-pill">
-      <a href="#dashboard" class="brand-logo" id="brandLogo">
+      <a href="#beasiswa" class="brand-logo" id="brandLogo">
         <svg class="brand-svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2L2 7l10 5 10-5-10-5zm0 9l-7-3.5V14c0 3.5 3.1 6 7 6s7-2.5 7-6V7.5L12 11z"/>
         </svg>
@@ -24,12 +24,7 @@
       <nav aria-label="Navigasi Utama" class="nav-desktop">
         <ul class="nav-links">
           <li>
-            <button class="nav-btn active" data-nav-view="dashboard" id="navDashboardBtn">
-              Dashboard
-            </button>
-          </li>
-          <li>
-            <button class="nav-btn" data-nav-view="programs" id="navProgramsBtn">
+            <button class="nav-btn active" data-nav-view="programs" id="navProgramsBtn">
               Beasiswa
             </button>
           </li>
@@ -47,14 +42,13 @@
       </nav>
 
       <div class="nav-right">
-        <button class="avatar-pill" id="profileQuickBtn" title="Profil Sasa: IPK 3.62 · S1 Teknik Industri USK" onclick="switchMainView('dashboard')">S</button>
+        <button class="avatar-pill" id="profileQuickBtn" title="Profil Sasa: IPK 3.62 · S1 Teknik Industri USK" onclick="switchMainView('programs')">S</button>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka Menu" aria-expanded="false">☰</button>
       </div>
     </div>
 
     <!-- Mobile Dropdown Nav -->
     <div class="mobile-nav-drawer" id="mobileNavDrawer" style="display: none;">
-      <button class="nav-btn" onclick="switchMainView('dashboard'); closeMobileMenu();">Dashboard</button>
       <button class="nav-btn" onclick="switchMainView('programs'); closeMobileMenu();">Beasiswa</button>
       <button class="nav-btn" onclick="switchMainView('career'); closeMobileMenu();">Karier</button>
       <button class="nav-btn" onclick="switchMainView('bookmarks'); closeMobileMenu();">Tersimpan</button>
@@ -62,13 +56,8 @@
   </header>
 
   <main>
-    <!-- View 1: Dashboard Overview -->
-    <section id="dashboardSection" class="page-container" style="display: block;">
-      <!-- Populated dynamically by dashboard-app.js -->
-    </section>
-
-    <!-- View 2: Scholarship Planner (Mockup Style) -->
-    <section id="scholarshipViewSection" class="page-container" style="display: none;">
+    <!-- View 1: Scholarship Planner (Default Home) -->
+    <section id="scholarshipViewSection" class="page-container" style="display: block;">
       <div class="hero-header-centered">
         <h1 class="page-hero-title" id="scholarshipHeroTitle">Beasiswa S2 Design Experience</h1>
         <p class="page-hero-subtitle">

@@ -1,4 +1,4 @@
-// Career & Job Tracker (Sasa & Adit) — Apple HIG Card/List Layout
+// Career & Job Tracker (Sasa & Adit) — Apple HIG Grouped List & Collapsible Notes
 // Powered by CAREER_DATA from daftar-pantauan-bumn-2027-3.xlsx
 (function () {
   if (typeof CAREER_DATA === 'undefined') return;
@@ -6,9 +6,11 @@
   const careerSection = document.getElementById('careerSection');
   if (!careerSection) return;
 
-  let activePerson = 'Semua';
+  let activePerson = 'Sasa';
   let activeCategory = 'Semua';
   let searchQuery = '';
+  const expandedNotes = {};
+  const expandedRows = {};
 
   window.openCareerView = function (opts) {
     if (opts && opts.person) activePerson = opts.person;
@@ -34,65 +36,144 @@
       .replace(/\n/g, '<br>');
   }
 
-  function renderItemCard(item, headers) {
+  function getNotesSummary(ds) {
+    if (ds.category === 'CPNS 2026') {
+      return 'Pendaftaran CASN 27 Nov–21 Des 2026 · SKD Feb 2027 · Portal sscasn.bkn.go.id';
+    }
+    if (ds.category === 'BUMN 2027') {
+      return ds.person === 'Sasa'
+        ? 'Target BUMN non-bank (karyawan tetap) · Wajib TOEFL ITP 500 (EF SET tidak menggantikan)'
+        : 'Target BUMN non-bank (karyawan tetap/PKWTT) · Estimasi jadwal pola 2022–2025';
+    }
+    if (ds.category === 'Apple DevOps Institute') {
+      return 'Full-time 8 bulan di BSD (mulai 5 Apr 2027) · Pendaftaran 1 Des 2026–1 Feb 2027';
+    }
+    return 'Pantauan jalur Management Trainee & Product 2026–2027';
+  }
+
+  function extractRowSummary(item, headers) {
     const titleKey = headers[1] || headers[0];
     const subtitleKey = headers[2] || '';
     const titleVal = item[titleKey] || item[headers[0]] || '—';
     const subtitleVal = subtitleKey ? item[subtitleKey] : '';
 
+    // Pick up to 3 concise fields for the scannable row
     const skipKeys = new Set(['No', titleKey, subtitleKey]);
-    const metaFields = headers.filter((h) => !skipKeys.has(h) && item[h] && item[h].trim() !== '');
+    const allMeta = headers.filter((h) => !skipKeys.has(h) && item[h] && item[h].trim() !== '');
+
+    // Identify a deadline/status field if present for the right column
+    const deadlineKey = allMeta.find((k) =>
+      /estimasi buka|deadline|jadwal|status|pekerjaan sekarang/i.test(k)
+    );
+    const deadlineVal = deadlineKey ? item[deadlineKey] : '';
+
+    const inlineMetaKeys = allMeta.filter((k) => k !== deadlineKey).slice(0, 3);
+    const remainingKeys = allMeta;
+
+    return { titleVal, subtitleVal, deadlineKey, deadlineVal, inlineMetaKeys, remainingKeys };
+  }
+
+  function renderGroupedRow(item, headers, rowId, isLast) {
+    const { titleVal, subtitleVal, deadlineVal, inlineMetaKeys, remainingKeys } = extractRowSummary(item, headers);
+    const isExpanded = !!expandedRows[rowId];
 
     return `
       <div style="
-        background:#FFFFFF;
-        border:1px solid rgba(0,0,0,0.08);
-        border-radius:16px;
-        padding:20px 22px;
-        display:flex;
-        flex-direction:column;
-        gap:8px;
+        padding: 18px 24px;
+        ${isLast ? '' : 'border-bottom: 1px solid rgba(0, 0, 0, 0.05);'}
       ">
-        <h4 style="margin:0;font-size:1.05rem;font-weight:600;color:#1D1D1F;line-height:1.35;">
-          ${formatCell(titleVal)}
-        </h4>
+        <div style="
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          gap: 16px;
+        ">
+          <div style="min-width: 0;">
+            <div style="font-size: 1.05rem; font-weight: 600; color: #1D1D1F; letter-spacing: -0.015em; line-height: 1.35;">
+              ${formatCell(titleVal)}
+            </div>
+            ${
+              subtitleVal
+                ? `<div style="font-size: 0.88rem; font-weight: 500; color: #0071E3; margin-top: 2px; line-height: 1.4;">
+                    ${formatCell(subtitleVal)}
+                  </div>`
+                : ''
+            }
+            ${
+              inlineMetaKeys.length
+                ? `<div style="font-size: 0.82rem; color: #6E6E73; margin-top: 4px; line-height: 1.45;">
+                    ${inlineMetaKeys
+                      .map((k) => {
+                        const val = item[k].replace(/\n/g, ' · ');
+                        const shortVal = val.length > 75 ? val.slice(0, 72) + '…' : val;
+                        return `<span><strong style="font-weight:500;color:#86868B;">${escapeHtml(k)}:</strong> ${escapeHtml(shortVal)}</span>`;
+                      })
+                      .join(' &nbsp;·&nbsp; ')}
+                  </div>`
+                : ''
+            }
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 14px; flex-shrink: 0;">
+            ${
+              deadlineVal
+                ? `<div style="text-align: right; max-width: 190px;">
+                    <div style="font-size: 0.84rem; font-weight: 600; color: #1D1D1F; line-height: 1.3;">
+                      ${escapeHtml(deadlineVal.length > 48 ? deadlineVal.slice(0, 45) + '…' : deadlineVal)}
+                    </div>
+                  </div>`
+                : ''
+            }
+            <button
+              class="career-row-toggle-btn ${isExpanded ? 'btn-apple-secondary' : 'btn-apple-primary'}"
+              data-row-id="${rowId}"
+              style="padding: 8px 14px; font-size: 0.82rem; min-height: 36px;"
+            >
+              ${isExpanded ? 'Tutup' : 'Detail'}
+            </button>
+          </div>
+        </div>
 
         ${
-          subtitleVal
-            ? `<div style="font-size:0.9rem;font-weight:500;color:#0071E3;line-height:1.4;">
-                ${formatCell(subtitleVal)}
+          isExpanded
+            ? `<div style="
+                margin-top: 14px;
+                padding-top: 14px;
+                border-top: 1px solid rgba(0, 0, 0, 0.05);
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 12px 20px;
+                font-size: 0.84rem;
+                line-height: 1.5;
+              ">
+                ${remainingKeys
+                  .map(
+                    (k) => `
+                  <div>
+                    <div style="font-size: 0.74rem; font-weight: 600; color: #86868B; margin-bottom: 2px;">${escapeHtml(k)}</div>
+                    <div style="color: #1D1D1F;">${formatCell(item[k])}</div>
+                  </div>
+                `
+                  )
+                  .join('')}
               </div>`
             : ''
         }
-
-        <div style="
-          display:grid;
-          grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
-          gap:10px 18px;
-          padding-top:10px;
-          margin-top:4px;
-          border-top:1px solid rgba(0,0,0,0.06);
-          font-size:0.84rem;
-          line-height:1.45;
-        ">
-          ${metaFields
-            .map(
-              (key) => `
-            <div>
-              <div style="font-size:0.75rem;font-weight:600;color:#86868B;margin-bottom:2px;">${escapeHtml(key)}</div>
-              <div style="color:#1D1D1F;">${formatCell(item[key])}</div>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
       </div>
     `;
   }
 
   function renderCareerSection() {
     const persons = ['Semua', 'Sasa', 'Adit'];
-    const categories = ['Semua', 'BUMN 2027', 'CPNS 2026', 'MT & Product', 'Apple DevOps Institute'];
+    const allCategories = ['Semua', 'BUMN 2027', 'CPNS 2026', 'MT & Product', 'Apple DevOps Institute'];
+    // Hide Apple DevOps Institute when Sasa is selected (Adit-only)
+    const categories = activePerson === 'Sasa'
+      ? allCategories.filter((c) => c !== 'Apple DevOps Institute')
+      : allCategories;
+
+    if (activePerson === 'Sasa' && activeCategory === 'Apple DevOps Institute') {
+      activeCategory = 'Semua';
+    }
 
     const filteredDatasets = CAREER_DATA.filter((ds) => {
       const matchPerson = activePerson === 'Semua' || ds.person === activePerson;
@@ -113,15 +194,15 @@
 
     careerSection.innerHTML = `
       <div class="hero-header-centered" style="padding-bottom: 24px;">
-        <h1 class="page-hero-title">Pantauan Karier — Sasa &amp; Adit</h1>
+        <h1 class="page-hero-title">Pantauan Karier</h1>
         <p class="page-hero-subtitle">
-          BUMN 2027, CPNS 2026, MT &amp; Product, dan Apple DevOps Institute · ${totalRows} entri ditampilkan
+          Target BUMN 2027, CPNS 2026, MT &amp; Product, dan Apple DevOps · ${totalRows} entri tersedia
         </p>
 
-        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-bottom:14px;">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-bottom:16px;">
           <div style="display:inline-flex;align-items:center;gap:8px;">
-            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Peserta:</span>
-            <div style="display:inline-flex;gap:4px;flex-wrap:wrap;background:#E5E5EA;padding:4px;border-radius:999px;">
+            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Peserta</span>
+            <div class="segmented-bar">
               ${persons
                 .map(
                   (p) => `
@@ -133,8 +214,8 @@
           </div>
 
           <div style="display:inline-flex;align-items:center;gap:8px;">
-            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Jalur:</span>
-            <div style="display:inline-flex;gap:4px;flex-wrap:wrap;background:#E5E5EA;padding:4px;border-radius:999px;">
+            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Jalur</span>
+            <div class="segmented-bar">
               ${categories
                 .map(
                   (c) => `
@@ -146,20 +227,20 @@
           </div>
         </div>
 
-        <div style="max-width:560px;margin:0 auto;">
+        <div style="max-width: 520px; margin: 0 auto;">
           <input
             type="text"
             id="careerSearchInput"
             class="compact-search-input"
-            style="width:100%;"
-            placeholder="Cari perusahaan, posisi, portal, syarat, atau kata kunci..."
+            style="width: 100%; text-align: left;"
+            placeholder="Cari instansi, perusahaan, posisi, atau syarat..."
             value="${escapeHtml(searchQuery)}"
           />
         </div>
       </div>
 
       ${filteredDatasets
-        .map((ds) => {
+        .map((ds, dsIdx) => {
           const q = searchQuery.trim().toLowerCase();
           const rows = q
             ? ds.items.filter((item) =>
@@ -169,27 +250,63 @@
 
           if (rows.length === 0 && q) return '';
 
-          const cleanNotes = (ds.notes || []).filter((n) => n.trim() !== ds.title.trim());
+          const cleanNotes = (ds.notes || []).filter(
+            (n) => n.trim() !== ds.title.trim() && !n.trim().startsWith(`${ds.category} —`)
+          );
+          const isNotesOpen = !!expandedNotes[ds.sheetName];
 
           return `
-            <div style="margin-bottom:40px;">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
-                <h3 style="margin:0;font-size:1.25rem;font-weight:600;color:#1D1D1F;letter-spacing:-0.015em;">${escapeHtml(ds.title)}</h3>
-                <span style="font-size:0.82rem;color:#86868B;font-weight:500;">
-                  ${escapeHtml(ds.person)} · ${escapeHtml(ds.category)} (${rows.length})
+            <div style="margin-bottom: 32px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;padding:0 4px;">
+                <h2 style="margin:0;font-size:1.22rem;font-weight:700;color:#1D1D1F;letter-spacing:-0.015em;">
+                  ${escapeHtml(ds.title)}
+                </h2>
+                <span style="font-size:0.82rem;color:#6E6E73;font-weight:500;">
+                  ${rows.length} entri
                 </span>
               </div>
 
               ${
                 cleanNotes.length
-                  ? `<div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.06);border-left:3px solid #0071E3;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:0.85rem;line-height:1.55;color:#48484A;">
-                      ${cleanNotes.map((n) => `<div style="margin-bottom:4px;">${formatCell(n)}</div>`).join('')}
+                  ? `<div style="
+                      background: #FFFFFF;
+                      border: 1px solid rgba(0,0,0,0.06);
+                      border-radius: 14px;
+                      padding: 12px 18px;
+                      margin-bottom: 12px;
+                    ">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                        <div style="font-size:0.84rem;color:#1D1D1F;font-weight:500;">
+                          ${escapeHtml(getNotesSummary(ds))}
+                        </div>
+                        <button
+                          class="career-notes-toggle-btn"
+                          data-sheet="${escapeHtml(ds.sheetName)}"
+                          style="background:none;border:none;color:#0071E3;font-size:0.82rem;font-weight:600;cursor:pointer;white-space:nowrap;padding:4px 0;"
+                        >
+                          ${isNotesOpen ? 'Sembunyikan Catatan' : 'Baca Catatan & Koreksi ›'}
+                        </button>
+                      </div>
+                      ${
+                        isNotesOpen
+                          ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);font-size:0.83rem;line-height:1.55;color:#48484A;">
+                              ${cleanNotes.map((n) => `<div style="margin-bottom:6px;">${formatCell(n)}</div>`).join('')}
+                            </div>`
+                          : ''
+                      }
                     </div>`
                   : ''
               }
 
-              <div style="display:grid;grid-template-columns:1fr;gap:12px;">
-                ${rows.map((item) => renderItemCard(item, ds.headers)).join('')}
+              <div class="grouped-list-card">
+                ${rows
+                  .map((item, idx) =>
+                    renderGroupedRow(item, ds.headers, `${dsIdx}-${idx}`, idx === rows.length - 1)
+                  )
+                  .join('')}
+                <div class="grouped-list-footer">
+                  Menampilkan ${rows.length} entri · Sumber: daftar-pantauan-bumn-2027-3.xlsx
+                </div>
               </div>
             </div>
           `;
@@ -207,6 +324,22 @@
     careerSection.querySelectorAll('.career-cat-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCategory = btn.dataset.cat;
+        renderCareerSection();
+      });
+    });
+
+    careerSection.querySelectorAll('.career-notes-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.sheet;
+        expandedNotes[key] = !expandedNotes[key];
+        renderCareerSection();
+      });
+    });
+
+    careerSection.querySelectorAll('.career-row-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.rowId;
+        expandedRows[id] = !expandedRows[id];
         renderCareerSection();
       });
     });
