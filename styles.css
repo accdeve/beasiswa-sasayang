@@ -65,7 +65,7 @@ main {
 }
 
 .site-nav-pill {
-  max-width: 980px;
+  width: fit-content;
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: saturate(180%) blur(20px);
@@ -73,11 +73,11 @@ main {
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   box-shadow: var(--shadow-nav);
-  padding: 10px 20px;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: center;
+  gap: 8px;
 }
 
 .brand-logo {
@@ -190,8 +190,6 @@ main {
 }
 
 @media (max-width: 720px) {
-  .nav-desktop { display: none; }
-  .mobile-menu-btn { display: inline-flex; }
   .hide-mobile { display: none; }
 }
 
