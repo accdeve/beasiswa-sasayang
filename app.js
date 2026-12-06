@@ -329,8 +329,8 @@ function renderPrograms() {
   const sectionHeadingTitle = document.getElementById("sectionHeadingTitle");
   if (sectionHeadingTitle) {
     sectionHeadingTitle.textContent = state.activeTab === "bookmarks"
-      ? "★ Program Tersimpan di Bookmark Sasayang"
-      : `🏛️ Program Pilihan di ${countryDisplayName}`;
+      ? "Program Tersimpan"
+      : `Program S2 di ${countryDisplayName}`;
   }
 
   resultsCountBadge.textContent = `${filtered.length} Kampus`;
@@ -374,7 +374,7 @@ function renderPrograms() {
         <div class="card-top-strip">
           <div class="country-meta">
             <span class="country-flag-icon">${item.countryFlag}</span>
-            <span>${item.country.toUpperCase()} • ${item.city}</span>
+            <span>${item.country} · ${item.city}</span>
           </div>
           <span class="coverage-pill ${isFullRide ? 'full-ride' : 'partial'}">
             ${item.coverageLevel}
@@ -382,63 +382,53 @@ function renderPrograms() {
         </div>
 
         <div class="card-body">
-          <div class="university-name">
-            🏛️ ${item.university}
-          </div>
+          <div class="university-name">${item.university}</div>
           <h3 class="program-title">${item.programName}</h3>
-          
-          <div class="scholarship-name-badge">
-            🏆 ${item.scholarshipName}
-          </div>
+          <div class="scholarship-name-badge">${item.scholarshipName}</div>
 
-          <!-- DEADLINE TERDEKAT PER HARI INI -->
           <div class="card-nearest-deadline ${dl.urgencyLevel}" title="${dl.description}">
             <div class="deadline-badge-header">
-              <span class="deadline-badge-countdown">${dl.urgencyIcon} ${dl.countdownText}</span>
-              <span class="deadline-badge-date">📅 ${dl.displayDate}</span>
+              <span class="deadline-badge-countdown">${dl.countdownText}</span>
+              <span class="deadline-badge-date">${dl.displayDate}</span>
             </div>
             <div class="deadline-badge-scheme">
-              <span class="deadline-badge-label">Jalur Terdekat:</span> <strong>${dl.scheme}</strong>
+              <span class="deadline-badge-label">Jalur:</span> <strong>${dl.scheme}</strong>
             </div>
           </div>
 
           <div class="specs-grid">
             <div class="spec-item" title="${item.requirements.language}">
-              <span class="spec-label">IELTS / English</span>
-              <span class="spec-val">🗣️ ${formatLanguageForCard(item.requirements.language)}</span>
+              <span class="spec-label">Bahasa Inggris</span>
+              <span class="spec-val">${formatLanguageForCard(item.requirements.language)}</span>
             </div>
             <div class="spec-item" title="${item.requirements.gpa}">
-              <span class="spec-label">Batas IPK / GPA</span>
-              <span class="spec-val">📊 ${formatGPAForCard(item.requirements.gpa)}</span>
+              <span class="spec-label">Syarat IPK</span>
+              <span class="spec-val">${formatGPAForCard(item.requirements.gpa)}</span>
             </div>
             <div class="spec-item">
               <span class="spec-label">Portofolio UX</span>
-              <span class="spec-val">${item.requirements.portfolioRequirement.isMandatory ? '⭐ Wajib / Krusial' : '💡 Nilai Plus'}</span>
+              <span class="spec-val">${item.requirements.portfolioRequirement.isMandatory ? 'Wajib' : 'Nilai Plus'}</span>
             </div>
             <div class="spec-item">
-              <span class="spec-label">Progres Berkas</span>
-              <span class="spec-val" style="color: ${stats.pct === 100 ? '#00875A' : (stats.pct > 0 ? '#B45309' : '#000')};">
-                ✅ ${stats.checked}/${stats.total} (${stats.pct}%)
+              <span class="spec-label">Kesiapan Berkas</span>
+              <span class="spec-val" style="color: ${stats.pct === 100 ? '#00875A' : (stats.pct > 0 ? '#B45309' : '#1D1D1F')};">
+                ${stats.checked}/${stats.total} (${stats.pct}%)
               </span>
             </div>
           </div>
 
-          <div class="curriculum-pills">
-            ${item.curriculumHighlights.slice(0, 3).map(c => `<span class="curr-tag"># ${c}</span>`).join("")}
-          </div>
-
           <div class="card-direct-links">
             <a href="${item.officialUrl}" target="_blank" rel="noopener noreferrer" class="chip-link" title="Buka website resmi departemen">
-              🌐 Web Jurusan ↗
+              Web Jurusan ›
             </a>
-            <a href="${item.portalUrl}" target="_blank" rel="noopener noreferrer" class="chip-link" style="background: var(--c-cyan);" title="Buka portal resmi beasiswa">
-              🚀 Portal Beasiswa ↗
+            <a href="${item.portalUrl}" target="_blank" rel="noopener noreferrer" class="chip-link" title="Buka portal resmi beasiswa">
+              Portal Beasiswa ›
             </a>
           </div>
 
           <div class="card-footer">
             <button class="btn-detail" onclick="openDetailModal('${item.id}', 'checklist')">
-              📋 Detail, Checklist & Jadwal ➔
+              Detail, Checklist &amp; Jadwal ›
             </button>
             <button class="btn-icon-action ${isBookmarked ? 'bookmarked' : ''}" 
                     title="Simpan Beasiswa" 
@@ -448,7 +438,7 @@ function renderPrograms() {
             <button class="btn-icon-action ${isInCompare ? 'in-compare' : ''}" 
                     title="Bandingkan Program" 
                     onclick="toggleCompare('${item.id}')">
-              ⚖️
+              Bandingkan
             </button>
           </div>
         </div>
@@ -820,20 +810,20 @@ function renderDetailModalContent(program) {
     <!-- Modal Header -->
     <div class="modal-header-strip">
       <div class="modal-title-area">
-        <span style="font-family: var(--font-mono); font-size: 0.8rem; background: #000; color: #fff; padding: 2px 8px; border-radius: 4px;">
-          ${program.countryFlag} ${program.country.toUpperCase()} • ${program.city}
+        <span style="font-size: 0.78rem; font-weight: 600; color: #86868B;">
+          ${program.countryFlag} ${program.country} · ${program.city}
         </span>
-        <h2 style="margin-top: 6px;">${program.university}</h2>
-        <p>🎓 ${program.programName} (${program.degree})</p>
+        <h2 style="margin-top: 4px;">${program.university}</h2>
+        <p>${program.programName}</p>
 
         <!-- Prominent Nearest Deadline Banner in Modal Header -->
         <div class="modal-nearest-deadline-banner ${dl.urgencyLevel}">
           <div class="modal-nd-header">
-            <span class="modal-nd-badge">${dl.urgencyIcon} DEADLINE TERDEKAT HARI INI: ${dl.countdownText.toUpperCase()}</span>
-            <span class="modal-nd-date">📅 <strong>${dl.displayDate}</strong></span>
+            <span class="modal-nd-badge">${dl.countdownText}</span>
+            <span class="modal-nd-date"><strong>${dl.displayDate}</strong></span>
           </div>
           <div class="modal-nd-details">
-            🎯 <strong>${dl.scheme}:</strong> ${dl.description}
+            <strong>${dl.scheme}:</strong> ${dl.description}
           </div>
         </div>
       </div>
@@ -844,16 +834,16 @@ function renderDetailModalContent(program) {
     <div class="modal-tabs-nav" role="tablist">
       <button class="modal-tab-btn ${state.currentModalTab === 'checklist' ? 'active' : ''}" 
               onclick="switchModalTab('checklist')" role="tab" aria-selected="${state.currentModalTab === 'checklist'}">
-        📋 Checklist Persiapan Sasayang
+        Checklist Persiapan
         <span class="modal-tab-badge" id="modalTabChecklistBadge">${stats.checked}/${stats.total}</span>
       </button>
       <button class="modal-tab-btn ${state.currentModalTab === 'timeline' ? 'active' : ''}" 
               onclick="switchModalTab('timeline')" role="tab" aria-selected="${state.currentModalTab === 'timeline'}">
-        🗓️ Jadwal (perlu verifikasi)
+        Jadwal (perlu verifikasi)
       </button>
       <button class="modal-tab-btn ${state.currentModalTab === 'info' ? 'active' : ''}" 
               onclick="switchModalTab('info')" role="tab" aria-selected="${state.currentModalTab === 'info'}">
-        ℹ️ Detail Jurusan & Beasiswa
+        Detail Jurusan &amp; Beasiswa
       </button>
     </div>
 
