@@ -1,11 +1,10 @@
-// Unified View Coordinator (Beasiswa | Karier | Tersimpan)
+// Unified View Coordinator (Beasiswa | Karier)
 (function () {
   const scholarshipViewSection = document.getElementById('scholarshipViewSection');
   const careerSection = document.getElementById('careerSection');
 
   const navProgramsBtn = document.getElementById('navProgramsBtn');
   const navCareerBtn = document.getElementById('navCareerBtn');
-  const navBookmarksBtn = document.getElementById('navBookmarksBtn');
   const brandLogo = document.getElementById('brandLogo');
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileNavDrawer = document.getElementById('mobileNavDrawer');
@@ -24,7 +23,7 @@
   }
 
   function setActiveNav(activeBtn) {
-    [navProgramsBtn, navCareerBtn, navBookmarksBtn].forEach((btn) => {
+    [navProgramsBtn, navCareerBtn].forEach((btn) => {
       if (btn) btn.classList.remove('active');
     });
     if (activeBtn) activeBtn.classList.add('active');
@@ -44,13 +43,12 @@
         window.openCareerView(opts);
       }
     } else {
-      const isBookmarks = view === 'bookmarks';
-      setActiveNav(isBookmarks ? navBookmarksBtn : navProgramsBtn);
+      setActiveNav(navProgramsBtn);
       if (scholarshipViewSection) scholarshipViewSection.style.display = 'block';
-      if (compactBar) compactBar.style.display = isBookmarks ? 'none' : 'flex';
-      if (segBar) segBar.style.display = isBookmarks ? 'none' : 'flex';
+      if (compactBar) compactBar.style.display = 'flex';
+      if (segBar) segBar.style.display = 'flex';
       if (typeof state !== 'undefined') {
-        state.activeTab = isBookmarks ? 'bookmarks' : 'programs';
+        state.activeTab = 'programs';
         if (typeof renderPrograms === 'function') renderPrograms();
       }
     }
@@ -64,7 +62,6 @@
     });
   }
   if (navProgramsBtn) navProgramsBtn.addEventListener('click', () => window.switchMainView('programs'));
-  if (navBookmarksBtn) navBookmarksBtn.addEventListener('click', () => window.switchMainView('bookmarks'));
   if (navCareerBtn) navCareerBtn.addEventListener('click', () => window.switchMainView('career'));
 
   // Default home view: Beasiswa

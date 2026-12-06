@@ -452,12 +452,6 @@ function renderPrograms() {
           <button class="${isExpired ? 'btn-apple-secondary' : 'btn-apple-primary'}" onclick="openDetailModal('${item.id}', 'checklist')">
             Lihat Detail
           </button>
-          <button class="btn-icon-subtle ${isBookmarked ? 'active' : ''}"
-                  title="Simpan Beasiswa"
-                  aria-label="Simpan ${item.university}"
-                  onclick="toggleBookmark('${item.id}')">
-            ${isBookmarked ? '★' : '☆'}
-          </button>
           <button class="btn-icon-subtle ${isInCompare ? 'active' : ''}"
                   title="Bandingkan Program"
                   aria-label="Bandingkan ${item.university}"
@@ -699,23 +693,25 @@ function getCampusMilestones(p) {
     resultDate = "Januari – Februari 2027 / Juli 2027";
     intakeDate = "September / Oktober 2027 (Fall Intake 2027)";
   } else if (p.country === "Hungaria") {
-    openDate = "Pertengahan November 2026 (DreamApply Portal Dibuka)";
-    deadlineDate = p.deadline.stipendiumHungaricumPortal || "15 Januari 2027 (Pukul 14:00 CET)";
-    interviewDate = "Maret – Mei 2027 (Online Exam & Design Task MOME)";
+    openDate = "15 November 2026 (DreamApply Portal Dibuka)";
+    deadlineDate = p.deadline.stipendiumHungaricumPortal || "15 Januari 2027, 14:00 CET (Wajib daftar juga via Sending Partner Kemendikbudristek)";
+    interviewDate = p.id.includes("mome")
+      ? "Maret – Mei 2027 (Online Exam & Design Task MOME)"
+      : "Maret – Mei 2027 (Seleksi & Wawancara Kampus)";
     resultDate = "Akhir Juni 2027 (Pengumuman Tempus Public Foundation)";
     intakeDate = "1 September 2027 (Autumn Semester 2027/2028)";
   } else if (p.country === "Europe") {
     if (p.id.includes("sdsi")) {
-      openDate = "November 2026 (Portal apply.sdsi.ma Dibuka)";
-      deadlineDate = p.deadline.erasmusScholarshipDeadline || "28 Februari 2027 (Beasiswa Penuh Erasmus+)";
-      interviewDate = "Maret – April 2027 (Wawancara Online & Presentation Task)";
-      resultDate = "Juni 2027 (Pengumuman Kelolosan SDSI)";
+      openDate = "14 Desember 2026 (Portal apply.sdsi.ma Dibuka)";
+      deadlineDate = "21 Februari 2027 (Tidak ada beasiswa EMJM 2027–2029; tuition €10.000/th non-EU)";
+      interviewDate = "16 – 25 Maret 2027 (Online Interviews)";
+      resultDate = "31 Maret – 1 April 2027 (Pengumuman Hasil SDSI)";
       intakeDate = "September 2027 (Latvia / Estonia / Finlandia)";
     } else if (p.id.includes("delft")) {
       openDate = "1 Oktober 2026 (Studielink Belanda Dibuka)";
-      deadlineDate = p.deadline.justusScholarship || "1 Desember 2026 (Justus van Effen)";
+      deadlineDate = "1 Desember 2026, 23:59 CET (van Effen — Sudah Lewat) | Reguler: 1 April 2027 (tanpa beasiswa)";
       interviewDate = "Februari – Maret 2027 (Review Komite Seleksi IDE Delft)";
-      resultDate = "Maret – April 2027 (Pengumuman Awardee)";
+      resultDate = "Akhir Maret 2027 (Pengumuman Awardee)";
       intakeDate = "Awal September 2027 (Fall Intake 2027)";
     } else {
       openDate = "Oktober – Desember 2026";
@@ -725,17 +721,33 @@ function getCampusMilestones(p) {
       intakeDate = "Agustus – September 2027";
     }
   } else if (p.country === "Rusia") {
-    openDate = "20 Agustus 2026 (Open Doors Olympiad Stage 1 Dibuka)";
-    deadlineDate = p.deadline.openDoorsOlympiadStage1 || "1 November 2026 (Batas Akhir Upload Portofolio)";
-    interviewDate = "Desember 2026 – Januari 2027 (Stage 2 Proctored Tasks & Problem Solving)";
-    resultDate = "Januari 2027 (Pengumuman Pemenang Beasiswa 100% Free Tuition)";
-    intakeDate = "1 September 2027 (Fall Semester 2027/2028)";
+    if (p.id.includes("skoltech")) {
+      openDate = "Oktober – November 2026 (Portal Skoltech Dibuka)";
+      deadlineDate = "Wave 1: Feb – Mar 2027 | Wave 2: Mei – Jul 2027 (Bukan jalur Open Doors)";
+      interviewDate = "Maret – Juli 2027 (Tes Online & Wawancara Fakultas Skoltech)";
+      resultDate = "April – Agustus 2027 (Pengumuman Fellowship Skoltech)";
+      intakeDate = "1 September 2027 (Fall Semester 2027/2028)";
+    } else {
+      openDate = "Agustus – September 2026 (Open Doors Olympiad Stage 1 Dibuka)";
+      deadlineDate = p.deadline.openDoorsOlympiadStage1 || "1 November 2026 (Batas Akhir Upload Portofolio — Sudah Lewat)";
+      interviewDate = "Desember 2026 – Januari 2027 (Stage 2 Proctored Tasks & Problem Solving)";
+      resultDate = "Februari 2027 (Pengumuman Pemenang Beasiswa 100% Free Tuition)";
+      intakeDate = "1 September 2027 (Fall Semester 2027/2028)";
+    }
   } else if (p.country === "Malaysia") {
-    openDate = "Januari – Februari 2027 (Portal MIS MOHE & Kampus Dibuka)";
-    deadlineDate = Object.values(p.deadline)[0] || "Maret – April 2027";
-    interviewDate = "Juni 2027 (Review Portofolio & Dokumen MOHE)";
-    resultDate = "Juli – Agustus 2027 (Penerbitan Surat Tawaran)";
-    intakeDate = "Oktober 2027 (Semester 1 Intake) / Maret 2027 (Semester 2 Intake)";
+    if (p.id.includes("taylors")) {
+      openDate = "Rolling Intake (Jan, Mar, Jun, Agu, Okt — daftar 2–3 bln sebelumnya)";
+      deadlineDate = Object.values(p.deadline).join(" | ");
+      interviewDate = "2–4 minggu setelah submit (Review Portofolio & Wawancara)";
+      resultDate = "1–2 bulan sebelum perkuliahan dimulai";
+      intakeDate = "Januari / Maret / Juni / Agustus / Oktober 2027";
+    } else {
+      openDate = "Januari – Februari 2027 (Portal MIS MOHE & Kampus Dibuka)";
+      deadlineDate = Object.values(p.deadline)[0] || "Maret – Awal April 2027";
+      interviewDate = "Juni 2027 (Review Portofolio & Dokumen MOHE)";
+      resultDate = "Juli – Agustus 2027 (Penerbitan Surat Tawaran)";
+      intakeDate = "Oktober 2027 (Semester 1 Intake) / Februari–Maret 2027";
+    }
   }
 
   return [
@@ -889,11 +901,10 @@ function renderDetailModalContent(program) {
         <!-- LocalStorage Status & Control Bar -->
         <div class="storage-sync-bar">
           <div class="storage-sync-badge">
-            <span class="storage-dot"></span>
-            <span>💾 <strong>Disimpan Otomatis di LocalStorage Browser</strong> • Nilai centang tersimpan permanen</span>
+            <span>Tersimpan otomatis di browser ini</span>
           </div>
           <button class="btn-reset-checklist" onclick="resetCampusChecklist('${program.id}')" title="Reset semua centang khusus kampus ini">
-            🔄 Kosongkan Centang
+            Kosongkan Centang
           </button>
         </div>
 
@@ -940,7 +951,6 @@ function renderDetailModalContent(program) {
 
         <!-- Add Custom Item Bar for this Campus -->
         <div class="add-custom-item-bar" style="margin-top: 18px;">
-          <span style="font-size: 1.2rem;">➕</span>
           <input 
             type="text" 
             id="modalNewChecklistInput" 
@@ -954,25 +964,25 @@ function renderDetailModalContent(program) {
         </div>
       </div>
 
-      <!-- ================= TAB 2: JADWAL & TIMELINE DEADLINE RESMI ================= -->
+      <!-- ================= TAB 2: JADWAL & TIMELINE ================= -->
       <div class="modal-tab-pane ${state.currentModalTab === 'timeline' ? 'active' : ''}" id="modalPaneTimeline">
         <div class="modal-deadline-callout ${dl.urgencyLevel}">
           <div class="callout-left">
             <div class="callout-badge-line">
-              <span class="callout-pill-urgent">${dl.urgencyIcon} DEADLINE PALING DEKAT: ${dl.countdownText.toUpperCase()}</span>
-              <span class="callout-date-highlight">📅 ${dl.displayDate}</span>
+              <span class="callout-pill-urgent">${dl.countdownText}</span>
+              <span class="callout-date-highlight">${dl.displayDate}</span>
             </div>
-            <h4 style="margin-top: 8px; font-size: 1.05rem;">🎯 ${dl.scheme}</h4>
-            <p style="margin-top: 4px; font-size: 0.9rem; color: #222; line-height: 1.4;">${dl.description}</p>
+            <h4 style="margin: 8px 0 4px; font-size: 1rem; color: #1D1D1F;">${dl.scheme}</h4>
+            <p style="margin: 0; font-size: 0.88rem; color: #6E6E73; line-height: 1.45;">${dl.description}</p>
           </div>
-          <div class="callout-right" style="text-align: right; min-width: 130px;">
-            <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: #555;">Intake Semester</span>
-            <div style="font-family: var(--font-display); font-size: 1rem; font-weight: 800; color: #000;">${program.intakePeriod}</div>
+          <div class="callout-right">
+            <span style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: #86868B;">Intake</span>
+            <div style="font-size: 0.92rem; font-weight: 600; color: #1D1D1F;">${program.intakePeriod}</div>
           </div>
         </div>
 
         <div class="detail-block">
-          <h3 class="detail-block-title">📅 Alur 5 Tahapan Seleksi Masuk</h3>
+          <h3 class="detail-block-title">Alur Tahapan Seleksi</h3>
           <div class="milestones-stepper">
             ${milestones.map(m => `
               <div class="milestone-row">
@@ -990,13 +1000,13 @@ function renderDetailModalContent(program) {
         </div>
 
         <div class="detail-block" style="margin-top: 20px;">
-          <h3 class="detail-block-title">🕒 Rincian Jadwal Pendaftaran</h3>
-          <div style="background: var(--c-white); border: 2px solid #000; padding: 14px; border-radius: 8px;">
-            <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+          <h3 class="detail-block-title">Rincian Jadwal (Perlu Verifikasi di Portal Resmi)</h3>
+          <div style="background: #F5F5F7; border-radius: 12px; padding: 14px 16px;">
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
               ${Object.entries(program.deadline).map(([key, val]) => `
-                <li style="display: flex; justify-content: space-between; border-bottom: 1px dashed #ccc; padding-bottom: 6px;">
-                  <span style="font-family: var(--font-mono); font-size: 0.85rem; text-transform: capitalize;">${key.replace(/([A-Z])/g, ' $1')}:</span>
-                  <span style="font-weight: 800; color: var(--c-coral);">${val}</span>
+                <li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 6px; font-size: 0.86rem;">
+                  <span style="color: #6E6E73; text-transform: capitalize;">${key.replace(/([A-Z])/g, ' $1')}:</span>
+                  <span style="font-weight: 600; color: #1D1D1F; text-align: right;">${val}</span>
                 </li>
               `).join("")}
             </ul>
@@ -1007,24 +1017,24 @@ function renderDetailModalContent(program) {
       <!-- ================= TAB 3: DETAIL JURUSAN & BEASISWA ================= -->
       <div class="modal-tab-pane ${state.currentModalTab === 'info' ? 'active' : ''}" id="modalPaneInfo">
         <!-- Info Singkat Box -->
-        <div style="background: var(--c-gray-100); border: 2px solid #000; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+        <div style="background: #F5F5F7; border-radius: 14px; padding: 16px 18px; margin-bottom: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
           <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; font-family: var(--font-mono); color: #555;">Skema Beasiswa</span>
-            <p style="font-weight: 800;">${program.scholarshipName}</p>
+            <span style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: #86868B;">Skema Beasiswa</span>
+            <p style="margin: 4px 0 0; font-weight: 600; color: #1D1D1F; font-size: 0.9rem;">${program.scholarshipName}</p>
           </div>
           <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; font-family: var(--font-mono); color: #555;">Tingkat Pendanaan</span>
-            <p style="font-weight: 800; color: #00875A;">${program.coverageLevel}</p>
+            <span style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: #86868B;">Pendanaan</span>
+            <p style="margin: 4px 0 0; font-weight: 600; color: #0071E3; font-size: 0.9rem;">${program.coverageLevel}</p>
           </div>
           <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; font-family: var(--font-mono); color: #555;">Durasi & Pengantar</span>
-            <p style="font-weight: 800;">${program.duration} • ${program.languageOfInstruction}</p>
+            <span style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: #86868B;">Durasi &amp; Pengantar</span>
+            <p style="margin: 4px 0 0; font-weight: 600; color: #1D1D1F; font-size: 0.9rem;">${program.duration} · ${program.languageOfInstruction}</p>
           </div>
         </div>
 
         <!-- Manfaat Finansial -->
         <div class="detail-block">
-          <h3 class="detail-block-title">💰 Cakupan Finansial & Manfaat Beasiswa</h3>
+          <h3 class="detail-block-title">Cakupan Finansial &amp; Manfaat</h3>
           <ul class="benefits-list">
             ${program.fundingBenefits.map(b => `<li>${b}</li>`).join("")}
           </ul>
@@ -1032,11 +1042,11 @@ function renderDetailModalContent(program) {
 
         <!-- Syarat Akademik & Dokumen -->
         <div class="detail-block">
-          <h3 class="detail-block-title">📋 Persyaratan Akademik & Berkas</h3>
-          <div style="margin-bottom: 12px; font-size: 0.9rem;">
-            <p><strong>Minimum IPK/GPA:</strong> ${program.requirements.gpa}</p>
-            <p><strong>Sertifikasi Bahasa:</strong> ${program.requirements.language}</p>
-            <p><strong>Latar Belakang S1:</strong> ${program.requirements.background}</p>
+          <h3 class="detail-block-title">Persyaratan Akademik &amp; Dokumen</h3>
+          <div style="margin-bottom: 12px; font-size: 0.88rem; color: #1D1D1F; line-height: 1.5;">
+            <p style="margin: 0 0 6px;"><strong>Minimum IPK/GPA:</strong> ${program.requirements.gpa}</p>
+            <p style="margin: 0 0 6px;"><strong>Sertifikasi Bahasa:</strong> ${program.requirements.language}</p>
+            <p style="margin: 0;"><strong>Latar Belakang S1:</strong> ${program.requirements.background}</p>
           </div>
           <ul class="docs-list">
             ${program.requirements.documents.map(doc => `<li>${doc}</li>`).join("")}
@@ -1045,11 +1055,11 @@ function renderDetailModalContent(program) {
 
         <!-- Fokus Kurikulum UX -->
         <div class="detail-block">
-          <h3 class="detail-block-title">🎓 Topik Kurikulum & Lab Riset Interaksi</h3>
+          <h3 class="detail-block-title">Fokus Kurikulum &amp; Riset</h3>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
             ${program.curriculumHighlights.map(c => `
-              <span style="background: var(--c-yellow); border: 1.5px solid #000; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.85rem;">
-                ✨ ${c}
+              <span style="background: #F5F5F7; color: #1D1D1F; padding: 6px 12px; border-radius: 999px; font-weight: 500; font-size: 0.82rem;">
+                ${c}
               </span>
             `).join("")}
           </div>
@@ -1058,37 +1068,36 @@ function renderDetailModalContent(program) {
         <!-- Syarat Portofolio Khusus Design Experience -->
         <div class="detail-block">
           <div class="portfolio-callout">
-            <h4>🎨 Panduan Portofolio Khusus Program Ini</h4>
-            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 10px;">
+            <h4 style="margin: 0 0 6px; font-size: 0.95rem; color: #1D1D1F;">Panduan Portofolio Program Ini</h4>
+            <p style="font-size: 0.88rem; line-height: 1.55; margin: 0 0 10px; color: #1D1D1F;">
               ${program.requirements.portfolioRequirement.specs}
             </p>
-            <div style="background: rgba(255,255,255,0.7); border: 1px solid #000; padding: 10px; border-radius: 6px; font-size: 0.85rem;">
-              <strong>💡 Kunci Sukses Tim Seleksi:</strong> ${program.requirements.portfolioRequirement.tips}
+            <div style="background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; color: #48484A;">
+              <strong>Catatan Seleksi:</strong> ${program.requirements.portfolioRequirement.tips}
             </div>
           </div>
         </div>
 
         <!-- Catatan Tambahan -->
-        <div style="margin-top: 16px; font-size: 0.85rem; color: #555; font-style: italic;">
-          ℹ️ ${program.notes}
+        <div style="margin-top: 14px; font-size: 0.84rem; color: #6E6E73;">
+          ${program.notes}
         </div>
       </div>
     </div>
 
     <!-- Modal Footer -->
     <div class="modal-footer">
-      <button class="nav-btn" onclick="toggleBookmark('${program.id}')">
-        ${isBookmarked ? '★ Tersimpan di Bookmark' : '☆ Simpan ke Bookmark'}
+      <button class="btn-apple-secondary" onclick="toggleCompare('${program.id}')">
+        ${isInCompare ? '✓ Dalam Perbandingan' : 'Bandingkan'}
       </button>
-      <button class="nav-btn" onclick="toggleCompare('${program.id}')">
-        ${isInCompare ? '⚖️ Batalkan Bandingkan' : '⚖️ Bandingkan Kampus'}
-      </button>
-      <a href="${program.officialUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary-link">
-        🌐 Website Jurusan ↗
-      </a>
-      <a href="${program.portalUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary-link" style="background: var(--c-cyan);">
-        🚀 Portal Pendaftaran ↗
-      </a>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <a href="${program.officialUrl}" target="_blank" rel="noopener noreferrer" class="btn-apple-secondary" style="text-decoration: none; display: inline-flex; align-items: center;">
+          Website Jurusan ›
+        </a>
+        <a href="${program.portalUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary-link">
+          Portal Pendaftaran ›
+        </a>
+      </div>
     </div>
   `;
 

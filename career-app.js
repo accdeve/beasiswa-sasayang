@@ -38,17 +38,17 @@
 
   function getNotesSummary(ds) {
     if (ds.category === 'CPNS 2026') {
-      return 'Pendaftaran CASN 27 Nov–21 Des 2026 · SKD Feb 2027 · Portal sscasn.bkn.go.id';
+      return 'Deadline 21 Des 2026 · SKD Feb 2027 (PG Umum: TWK 65, TIU 80, TKP 166) · CPNS 80% gapok & tukin (PP 5/2024)';
     }
     if (ds.category === 'BUMN 2027') {
       return ds.person === 'Sasa'
-        ? 'Target BUMN non-bank (karyawan tetap) · Wajib TOEFL ITP 500 (EF SET tidak menggantikan)'
-        : 'Target BUMN non-bank (karyawan tetap/PKWTT) · Estimasi jadwal pola 2022–2025';
+        ? 'Baseline RBB: S1 maks 30 th, IPK 3,00, SKCK Jan–Feb 2027 · Wajib TOEFL ITP 500 (EF SET tidak menggantikan)'
+        : 'Baseline RBB: S1 maks 30 th, IPK 3,00, SKCK Jan–Feb 2027 · Estimasi jadwal & gaji dari sumber sekunder 2022–2026';
     }
     if (ds.category === 'Apple DevOps Institute') {
-      return 'Full-time 8 bulan di BSD (mulai 5 Apr 2027) · Pendaftaran 1 Des 2026–1 Feb 2027';
+      return 'Daftar 1 Des 2026–1 Feb 2027 (tutup 14.00 WIB) · Info Session 7 Des 2026 · Stipend 2027 belum terverifikasi';
     }
-    return 'Pantauan jalur Management Trainee & Product 2026–2027';
+    return 'Gaji adalah estimasi sekunder / proxy sektor (bukan angka resmi) · MT 2027 estimasi buka Mar–Mei 2027';
   }
 
   function extractRowSummary(item, headers) {
@@ -61,19 +61,51 @@
     const skipKeys = new Set(['No', titleKey, subtitleKey]);
     const allMeta = headers.filter((h) => !skipKeys.has(h) && item[h] && item[h].trim() !== '');
 
-    // Identify a deadline/status field if present for the right column
+    // Identify a deadline/status/salary field if present for the right column
     const deadlineKey = allMeta.find((k) =>
-      /estimasi buka|deadline|jadwal|status|pekerjaan sekarang/i.test(k)
+      /estimasi buka|deadline|jadwal|status|pekerjaan sekarang|estimasi gaji/i.test(k)
     );
     const deadlineVal = deadlineKey ? item[deadlineKey] : '';
 
-    const inlineMetaKeys = allMeta.filter((k) => k !== deadlineKey).slice(0, 3);
+    // Prioritize salary/key info in inline metadata when not already in the right column
+    const salaryKey = allMeta.find((k) => /gaji/i.test(k));
+    const preferredInline = allMeta.filter((k) => k !== deadlineKey);
+    if (salaryKey && salaryKey !== deadlineKey) {
+      const idx = preferredInline.indexOf(salaryKey);
+      if (idx > 2) {
+        preferredInline.splice(idx, 1);
+        preferredInline.unshift(salaryKey);
+      }
+    }
+    const inlineMetaKeys = preferredInline.slice(0, 3);
     const remainingKeys = allMeta;
 
     return { titleVal, subtitleVal, deadlineKey, deadlineVal, inlineMetaKeys, remainingKeys };
   }
 
   function renderGroupedRow(item, headers, rowId, isLast) {
+    const titleKey = headers[1] || headers[0];
+    const primaryTitle = (item[titleKey] || '').trim();
+    const noText = (item['No'] || '').trim();
+
+    // Render section subheader or timeline bullet rows cleanly without empty "Detail" button
+    if (!primaryTitle && noText) {
+      const isSectionHeader = /^BAGIAN\s+[A-D]|^Timeline|^Catatan/i.test(noText);
+      return `
+        <div style="
+          padding: ${isSectionHeader ? '12px 24px' : '10px 24px'};
+          background: ${isSectionHeader ? '#F5F5F7' : '#FAFAFC'};
+          font-size: ${isSectionHeader ? '0.82rem' : '0.84rem'};
+          font-weight: ${isSectionHeader ? '700' : '500'};
+          color: ${isSectionHeader ? '#1D1D1F' : '#48484A'};
+          letter-spacing: ${isSectionHeader ? '0.01em' : '0'};
+          ${isLast ? '' : 'border-bottom: 1px solid rgba(0, 0, 0, 0.05);'}
+        ">
+          ${formatCell(noText)}
+        </div>
+      `;
+    }
+
     const { titleVal, subtitleVal, deadlineVal, inlineMetaKeys, remainingKeys } = extractRowSummary(item, headers);
     const isExpanded = !!expandedRows[rowId];
 
@@ -200,30 +232,24 @@
         </p>
 
         <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-bottom:16px;">
-          <div style="display:inline-flex;align-items:center;gap:8px;">
-            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Peserta</span>
-            <div class="segmented-bar">
-              ${persons
-                .map(
-                  (p) => `
-                <button class="career-person-btn pill-btn ${activePerson === p ? 'active' : ''}" data-person="${p}">${p}</button>
-              `
-                )
-                .join('')}
-            </div>
+          <div class="segmented-bar">
+            ${persons
+              .map(
+                (p) => `
+              <button class="career-person-btn pill-btn ${activePerson === p ? 'active' : ''}" data-person="${p}">${p}</button>
+            `
+              )
+              .join('')}
           </div>
 
-          <div style="display:inline-flex;align-items:center;gap:8px;">
-            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Jalur</span>
-            <div class="segmented-bar">
-              ${categories
-                .map(
-                  (c) => `
-                <button class="career-cat-btn pill-btn ${activeCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>
-              `
-                )
-                .join('')}
-            </div>
+          <div class="segmented-bar">
+            ${categories
+              .map(
+                (c) => `
+              <button class="career-cat-btn pill-btn ${activeCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>
+            `
+              )
+              .join('')}
           </div>
         </div>
 
@@ -280,9 +306,11 @@
                           ${escapeHtml(getNotesSummary(ds))}
                         </div>
                         <button
+                          type="button"
                           class="career-notes-toggle-btn"
                           data-sheet="${escapeHtml(ds.sheetName)}"
-                          style="background:none;border:none;color:#0071E3;font-size:0.82rem;font-weight:600;cursor:pointer;white-space:nowrap;padding:4px 0;"
+                          aria-expanded="${isNotesOpen}"
+                          style="background:#EBF5FF;border:none;border-radius:999px;color:#0071E3;font-size:0.82rem;font-weight:600;cursor:pointer;white-space:nowrap;padding:6px 14px;min-height:34px;"
                         >
                           ${isNotesOpen ? 'Sembunyikan Catatan' : 'Baca Catatan & Koreksi ›'}
                         </button>
