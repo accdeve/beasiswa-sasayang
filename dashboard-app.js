@@ -1,8 +1,7 @@
 // Apple HIG Executive Dashboard & Unified View Coordinator
 (function () {
   const dashboardSection = document.getElementById('dashboardSection');
-  const controlsSection = document.getElementById('controlsSection');
-  const programsSection = document.getElementById('programsSection');
+  const scholarshipViewSection = document.getElementById('scholarshipViewSection');
   const careerSection = document.getElementById('careerSection');
 
   const navDashboardBtn = document.getElementById('navDashboardBtn');
@@ -10,8 +9,23 @@
   const navCareerBtn = document.getElementById('navCareerBtn');
   const navBookmarksBtn = document.getElementById('navBookmarksBtn');
   const brandLogo = document.getElementById('brandLogo');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileNavDrawer = document.getElementById('mobileNavDrawer');
 
   if (!dashboardSection || !navDashboardBtn) return;
+
+  window.closeMobileMenu = function () {
+    if (mobileNavDrawer) mobileNavDrawer.style.display = 'none';
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  if (mobileMenuBtn && mobileNavDrawer) {
+    mobileMenuBtn.addEventListener('click', () => {
+      const isOpen = mobileNavDrawer.style.display === 'flex';
+      mobileNavDrawer.style.display = isOpen ? 'none' : 'flex';
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+    });
+  }
 
   function setActiveNav(activeBtn) {
     [navDashboardBtn, navProgramsBtn, navCareerBtn, navBookmarksBtn].forEach((btn) => {
@@ -22,9 +36,11 @@
 
   window.switchMainView = function (view, opts) {
     dashboardSection.style.display = 'none';
-    controlsSection.style.display = 'none';
-    programsSection.style.display = 'none';
-    careerSection.style.display = 'none';
+    if (scholarshipViewSection) scholarshipViewSection.style.display = 'none';
+    if (careerSection) careerSection.style.display = 'none';
+
+    const compactBar = document.getElementById('compactFilterBar');
+    const segBar = document.querySelector('.segmented-bar-wrap');
 
     if (view === 'dashboard') {
       setActiveNav(navDashboardBtn);
@@ -32,15 +48,16 @@
       renderDashboard();
     } else if (view === 'programs' || view === 'bookmarks') {
       setActiveNav(view === 'bookmarks' ? navBookmarksBtn : navProgramsBtn);
-      controlsSection.style.display = 'block';
-      programsSection.style.display = 'block';
+      if (scholarshipViewSection) scholarshipViewSection.style.display = 'block';
+      if (compactBar) compactBar.style.display = view === 'bookmarks' ? 'none' : 'flex';
+      if (segBar) segBar.style.display = view === 'bookmarks' ? 'none' : 'flex';
       if (typeof state !== 'undefined') {
         state.activeTab = view === 'bookmarks' ? 'bookmarks' : 'programs';
         if (typeof renderPrograms === 'function') renderPrograms();
       }
     } else if (view === 'career') {
       setActiveNav(navCareerBtn);
-      careerSection.style.display = 'block';
+      if (careerSection) careerSection.style.display = 'block';
       if (typeof window.openCareerView === 'function') {
         window.openCareerView(opts);
       }
@@ -79,18 +96,47 @@
     return { checked, total, pct };
   }
 
+  function getClosestUpcomingScholarship() {
+    if (typeof SCHOLARSHIP_DATA === 'undefined' || typeof getNearestDeadlineInfo !== 'function') {
+      return null;
+    }
+    const upcoming = SCHOLARSHIP_DATA
+      .map((p) => ({ program: p, dl: getNearestDeadlineInfo(p) }))
+      .filter((x) => x.dl.daysLeft >= 0)
+      .sort((a, b) => a.dl.daysLeft - b.dl.daysLeft);
+    return upcoming[0] || null;
+  }
+
   function renderDashboard() {
     const scholarshipCount = typeof SCHOLARSHIP_DATA !== 'undefined' ? SCHOLARSHIP_DATA.length : 24;
     const sasaCareerCount = getCareerCount('Sasa');
     const aditCareerCount = getCareerCount('Adit');
     const progress = getOverallChecklistProgress();
+    const closest = getClosestUpcomingScholarship();
+
+    const closestDateText = closest ? closest.dl.displayDate : '15 Jan 2027';
+    const closestLabelText = closest
+      ? `${closest.program.university.split('(')[0].trim()} (${closest.dl.daysLeft} hari lagi)`
+      : 'Cek jadwal beasiswa';
 
     const priorityItems = [
+      ...(closest
+        ? [
+            {
+              title: `${closest.program.university} — ${closest.dl.scheme}`,
+              subtitle: closest.dl.description || closest.program.programName,
+              date: closest.dl.displayDate,
+              status: `${closest.dl.daysLeft} hari lagi`,
+              actionLabel: 'Lihat Detail',
+              onClick: `openDetailModal('${closest.program.id}', 'checklist')`
+            }
+          ]
+        : []),
       {
         title: 'Stipendium Hungaricum — MOME Budapest',
         subtitle: 'Wajib daftar lewat portal dan Sending Partner Indonesia (Kemendikbudristek). Prioritas utama S2 UX/IxD.',
         date: '15 Jan 2027',
-        status: 'Terdekat',
+        status: 'Prioritas Utama',
         actionLabel: 'Buka Checklist',
         onClick: "openDetailModal('hu-mome-ixd', 'checklist')"
       },
@@ -98,7 +144,7 @@
         title: 'Umeå Institute of Design (Swedia)',
         subtitle: 'Admisi UniversityAdmissions 15 Jan; portofolio akhir Jan; beasiswa SI Global Professionals 10–20 Feb (butuh 3.000 jam kerja).',
         date: '15 Jan 2027',
-        status: 'Terdekat',
+        status: 'Prioritas',
         actionLabel: 'Buka Checklist',
         onClick: "openDetailModal('eu-umea-uid-ixd', 'checklist')"
       },
@@ -119,14 +165,6 @@
         onClick: "openDetailModal('kr-kaist-id', 'timeline')"
       },
       {
-        title: 'Pantauan Rekrutmen BUMN, CPNS & MT (Sasa & Adit)',
-        subtitle: 'Target BUMN non-bank (karyawan tetap/PKWTT), CPNS 2026, serta MT & Product.',
-        date: 'Rolling 2026–2027',
-        status: 'Aktif',
-        actionLabel: 'Buka Karier',
-        onClick: "switchMainView('career', { person: 'Semua', category: 'Semua' })"
-      },
-      {
         title: 'Erasmus Mundus SDSI & TU Delft van Effen',
         subtitle: 'SDSI tidak menyediakan beasiswa EMJM untuk 2027–2029 (tuition €10.000/th non-EU). TU Delft van Effen tutup 1 Des 2026.',
         date: 'Tidak Tersedia',
@@ -137,117 +175,108 @@
     ];
 
     dashboardSection.innerHTML = `
-      <div style="margin-bottom: 32px;">
-        <h2 style="margin: 0 0 6px; font-size: 2rem; font-weight: 700; letter-spacing: -0.025em; color: #1D1D1F;">
-          Ringkasan Rencana 2026–2027
-        </h2>
-        <p style="margin: 0; font-size: 1rem; color: #86868B;">
-          Pusat pantauan studi S2 Design Experience (Sasa) dan target karier (Sasa &amp; Adit).
+      <div class="hero-header-centered" style="padding-bottom: 24px;">
+        <h1 class="page-hero-title">Ringkasan Rencana 2026–2027</h1>
+        <p class="page-hero-subtitle">
+          Pusat pantauan studi S2 Design Experience untuk Sasa dan peluang karier untuk Sasa &amp; Adit.
         </p>
       </div>
 
       <!-- 4 HIG Summary Metric Cards -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 36px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 28px;">
         <button onclick="switchMainView('programs')" style="
-          text-align: left; background: #F5F5F7; border: none; border-radius: 16px; padding: 20px; cursor: pointer;
-          display: flex; flex-direction: column; gap: 6px; transition: background 0.15s ease;
+          text-align: left; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); border-radius: 18px; padding: 20px; cursor: pointer;
+          box-shadow: 0 2px 14px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 6px;
         ">
           <span style="font-size: 0.8rem; font-weight: 600; color: #86868B;">Beasiswa S2 (Sasa)</span>
-          <span style="font-size: 1.75rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${scholarshipCount} Program</span>
-          <span style="font-size: 0.82rem; color: #0071E3; font-weight: 500;">Kesiapan berkas: ${progress.pct}% (${progress.checked}/${progress.total}) ›</span>
+          <span style="font-size: 1.7rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${scholarshipCount} Program</span>
+          <span style="font-size: 0.82rem; color: #0071E3; font-weight: 500;">Kesiapan: ${progress.pct}% (${progress.checked}/${progress.total}) ›</span>
         </button>
 
-        <button onclick="openDetailModal('hu-mome-ixd', 'checklist')" style="
-          text-align: left; background: #F5F5F7; border: none; border-radius: 16px; padding: 20px; cursor: pointer;
-          display: flex; flex-direction: column; gap: 6px;
+        <button onclick="switchMainView('programs')" style="
+          text-align: left; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); border-radius: 18px; padding: 20px; cursor: pointer;
+          box-shadow: 0 2px 14px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 6px;
         ">
           <span style="font-size: 0.8rem; font-weight: 600; color: #86868B;">Deadline Terdekat</span>
-          <span style="font-size: 1.75rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">15 Jan 2027</span>
-          <span style="font-size: 0.82rem; color: #0071E3; font-weight: 500;">Stipendium Hungaricum &amp; Umeå ›</span>
+          <span style="font-size: 1.7rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${closestDateText}</span>
+          <span style="font-size: 0.82rem; color: #0071E3; font-weight: 500;">${closestLabelText} ›</span>
         </button>
 
         <button onclick="switchMainView('career', { person: 'Sasa', category: 'Semua' })" style="
-          text-align: left; background: #F5F5F7; border: none; border-radius: 16px; padding: 20px; cursor: pointer;
-          display: flex; flex-direction: column; gap: 6px;
+          text-align: left; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); border-radius: 18px; padding: 20px; cursor: pointer;
+          box-shadow: 0 2px 14px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 6px;
         ">
           <span style="font-size: 0.8rem; font-weight: 600; color: #86868B;">Pantauan Karier Sasa</span>
-          <span style="font-size: 1.75rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${sasaCareerCount} Target</span>
+          <span style="font-size: 1.7rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${sasaCareerCount} Target</span>
           <span style="font-size: 0.82rem; color: #0071E3; font-weight: 500;">BUMN, CPNS 2026, MT &amp; Product ›</span>
         </button>
 
         <button onclick="switchMainView('career', { person: 'Adit', category: 'Semua' })" style="
-          text-align: left; background: #F5F5F7; border: none; border-radius: 16px; padding: 20px; cursor: pointer;
-          display: flex; flex-direction: column; gap: 6px;
+          text-align: left; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); border-radius: 18px; padding: 20px; cursor: pointer;
+          box-shadow: 0 2px 14px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 6px;
         ">
           <span style="font-size: 0.8rem; font-weight: 600; color: #86868B;">Pantauan Karier Adit</span>
-          <span style="font-size: 1.75rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${aditCareerCount} Target</span>
+          <span style="font-size: 1.7rem; font-weight: 700; color: #1D1D1F; letter-spacing: -0.02em;">${aditCareerCount} Target</span>
           <span style="font-size: 0.82rem; color: #0071E3; font-weight: 500;">BUMN, CPNS, MT &amp; Apple DevOps ›</span>
         </button>
       </div>
 
-      <!-- English Requirement Key Alert -->
+      <!-- English Requirement Callout -->
       <div style="
-        background: #F5F5F7;
+        background: #FFFFFF;
+        border: 1px solid rgba(0,0,0,0.06);
         border-left: 3px solid #0071E3;
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 16px 20px;
-        margin-bottom: 36px;
+        margin-bottom: 28px;
       ">
         <div style="font-size: 0.9rem; font-weight: 600; color: #1D1D1F; margin-bottom: 4px;">
           Prasyarat Bahasa Inggris (Sasa)
         </div>
-        <p style="margin: 0; font-size: 0.86rem; color: #48484A; line-height: 1.55;">
-          Skor EF SET C2 (91/100) kuat sebagai bukti kemampuan, namun tidak menggantikan syarat resmi. Targetkan <strong>IELTS 6.5 / TOEFL iBT 80+</strong> untuk beasiswa S2, serta <strong>TOEFL ITP 500</strong> untuk rekrutmen BUMN.
+        <p style="margin: 0; font-size: 0.86rem; color: #6E6E73; line-height: 1.55;">
+          EF SET C2 (91/100) tidak menggantikan syarat resmi. Targetkan <strong>IELTS 6.5 / TOEFL iBT 80+</strong> untuk beasiswa S2, dan <strong>TOEFL ITP 500</strong> untuk rekrutmen BUMN.
         </p>
       </div>
 
-      <!-- Prioritized Action List (Apple HIG Grouped List) -->
-      <div>
-        <h3 style="margin: 0 0 14px; font-size: 1.25rem; font-weight: 600; color: #1D1D1F; letter-spacing: -0.015em;">
-          Prioritas &amp; Jadwal Terverifikasi
-        </h3>
-
-        <div style="background: #FFFFFF; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 16px; overflow: hidden;">
-          ${priorityItems
-            .map(
-              (item, idx) => `
-            <div style="
-              padding: 18px 20px;
-              display: flex;
-              flex-wrap: wrap;
-              justify-content: space-between;
-              align-items: center;
-              gap: 16px;
-              ${idx > 0 ? 'border-top: 1px solid rgba(0, 0, 0, 0.06);' : ''}
-            ">
-              <div style="flex: 1; min-width: 240px;">
-                <div style="font-size: 0.98rem; font-weight: 600; color: #1D1D1F; margin-bottom: 3px;">
-                  ${item.title}
-                </div>
-                <div style="font-size: 0.85rem; color: #86868B; line-height: 1.45;">
-                  ${item.subtitle}
-                </div>
+      <!-- Prioritized Action List (Apple HIG Grouped Card) -->
+      <div class="grouped-list-card">
+        ${priorityItems
+          .map(
+            (item, idx) => `
+          <div style="
+            padding: 18px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            ${idx > 0 ? 'border-top: 1px solid rgba(0, 0, 0, 0.05);' : ''}
+          ">
+            <div style="flex: 1; min-width: 240px;">
+              <div style="font-size: 0.98rem; font-weight: 600; color: #1D1D1F; margin-bottom: 3px;">
+                ${item.title}
               </div>
-
-              <div style="display: flex; align-items: center; gap: 18px;">
-                <div style="text-align: right;">
-                  <div style="font-size: 0.85rem; font-weight: 600; color: #1D1D1F;">${item.date}</div>
-                  <div style="font-size: 0.76rem; color: #86868B;">${item.status}</div>
-                </div>
-                <button onclick="${item.onClick}" style="
-                  background: transparent; border: none; color: #0071E3; font-size: 0.86rem; font-weight: 600;
-                  cursor: pointer; padding: 6px 0; white-space: nowrap;
-                ">${item.actionLabel} ›</button>
+              <div style="font-size: 0.85rem; color: #6E6E73; line-height: 1.45;">
+                ${item.subtitle}
               </div>
             </div>
-          `
-            )
-            .join('')}
-        </div>
+
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: right;">
+                <div style="font-size: 0.86rem; font-weight: 600; color: #1D1D1F;">${item.date}</div>
+                <div style="font-size: 0.76rem; color: #86868B;">${item.status}</div>
+              </div>
+              <button class="btn-apple-primary" style="padding: 8px 16px; font-size: 0.82rem;" onclick="${item.onClick}">
+                ${item.actionLabel}
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
       </div>
     `;
   }
 
-  // Initial load shows dashboard
   window.switchMainView('dashboard');
 })();

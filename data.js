@@ -140,7 +140,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇰🇷",
     "scholarshipName": "Hongik IDAS Global Scholarship & GKS University Track",
     "scholarshipType": "Tuition Waiver (50% - 100%) + GKS Option",
-    "coverageLevel": "Partial to Full",
+    "coverageLevel": "Full–Partial",
     "university": "Hongik University",
     "city": "Seoul",
     "campus": "Daehangno Campus (IDAS)",
@@ -688,7 +688,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇪🇺",
     "scholarshipName": "Erasmus Mundus Joint Masters Scholarship (EMJM) - SDSI",
     "scholarshipType": "Fully Funded (Komisi Uni Eropa)",
-    "coverageLevel": "Tanpa Beasiswa (Tuition €10.000/tahun non-EU)",
+    "coverageLevel": "Tanpa Beasiswa",
     "university": "Konsorsium SDSI (Art Academy of Latvia + University of Lapland + Estonian Academy of Arts)",
     "city": "Kuldīga / Rovaniemi / Tallinn",
     "campus": "Multi-campus di Latvia, Finlandia, dan Estonia",
@@ -753,7 +753,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇳🇱",
     "scholarshipName": "TU Delft Justus & Louise van Effen Excellence Scholarship & NL Scholarship",
     "scholarshipType": "Fully Funded / High Merit",
-    "coverageLevel": "Tanpa Beasiswa (Self-Funded)",
+    "coverageLevel": "Full Ride",
     "university": "Delft University of Technology (TU Delft)",
     "city": "Delft",
     "campus": "Faculty of Industrial Design Engineering (IDE)",
@@ -764,7 +764,7 @@ const SCHOLARSHIP_DATA = [
     "languageOfInstruction": "100% Bahasa Inggris",
     "intakePeriod": "Fall 2027 (Awal September 2027)",
     "deadline": {
-      "justusScholarship": "1 Desember 2026 (Sudah Lewat untuk Intake 2027) 2026 (Justus & Louise van Effen Full Scholarship)",
+      "justusScholarship": "1 Desember 2026 (Telah Berakhir untuk Intake 2027) (Justus & Louise van Effen Full Scholarship)",
       "nonEuDeadline": "15 Januari 2027 (Batas Akhir Mutlak Pelamar Non-EU/Internasional)",
       "euRollingDeadline": "1 April 2027 (Khusus Pelamar Warga Negara EU/EFTA)"
     },
@@ -804,7 +804,7 @@ const SCHOLARSHIP_DATA = [
     "notes": "TU Delft secara konsisten bertengger di Top 2 Dunia bidang Art & Design Engineering menurut QS World University Rankings.",
     "nearestDeadline": {
       "date": "2026-12-01",
-      "displayDate": "1 Desember 2026 (Sudah Lewat untuk Intake 2027) 2026",
+      "displayDate": "1 Desember 2026 (Telah Berakhir untuk Intake 2027)",
       "scheme": "Justus & Louise van Effen Full Scholarship",
       "description": "Batas submit lengkap di Osiaan untuk beasiswa penuh TU Delft Excellence"
     }
@@ -879,7 +879,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇮🇹",
     "scholarshipName": "PoliMi Merit Scholarships (Platinum/Gold) & DSU Regional Scholarship",
     "scholarshipType": "Tuition Waiver + Living Grant",
-    "coverageLevel": "Partial to Full",
+    "coverageLevel": "Full–Partial",
     "university": "Politecnico di Milano (PoliMi)",
     "city": "Milan",
     "campus": "Bovisa Candiani Campus (Milan)",
@@ -1126,7 +1126,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇷🇺",
     "scholarshipName": "Skoltech Full Fellowship",
     "scholarshipType": "Fully Funded (Gratis Kuliah + Uang Saku Sangat Besar)",
-    "coverageLevel": "Full Ride (Super Generous)",
+    "coverageLevel": "Full Ride",
     "university": "Skoltech (Skolkovo Institute of Science and Technology)",
     "city": "Moskow",
     "campus": "Skolkovo Innovation Center (Silicon Valley-nya Rusia)",
@@ -1198,7 +1198,7 @@ const SCHOLARSHIP_DATA = [
     "languageOfInstruction": "100% Bahasa Inggris",
     "intakePeriod": "Semester 2 (Maret 2027) & Semester 1 (Oktober 2027)",
     "deadline": {
-      "umSemester2Intake": "31 Desember 2026 (Sudah Lewat untuk Intake 2027) 2026 (Intake Masuk Maret 2027)",
+      "umSemester2Intake": "31 Desember 2026 (Telah Berakhir untuk Intake 2027) (Intake Masuk Maret 2027)",
       "misScholarshipPortal": "Maret - Awal April 2027 (Buka Tahunan via KPT Malaysia)",
       "umSemester1Intake": "Januari - Juni 2027 (Intake Masuk Oktober 2027)"
     },
@@ -1240,7 +1240,7 @@ const SCHOLARSHIP_DATA = [
     "notes": "Universitas tertua dan paling prestisius di Malaysia dengan jaringan riset dan industri internasional terkuat.",
     "nearestDeadline": {
       "date": "2026-12-31",
-      "displayDate": "31 Desember 2026 (Sudah Lewat untuk Intake 2027) 2026",
+      "displayDate": "31 Desember 2026 (Telah Berakhir untuk Intake 2027)",
       "scheme": "UM Semester 2 Intake (Masuk Maret 2027)",
       "description": "Batas pendaftaran online portal Maya UM untuk perkuliahan Semester 2"
     }
@@ -1263,7 +1263,7 @@ const SCHOLARSHIP_DATA = [
     "languageOfInstruction": "100% Bahasa Inggris",
     "intakePeriod": "Semester 2 (Maret 2027) & Semester 1 (Oktober 2027)",
     "deadline": {
-      "usmIntakeMarch": "31 Desember 2026 (Sudah Lewat untuk Intake 2027) 2026 (Batas Intake Maret 2027 Semester 2)",
+      "usmIntakeMarch": "31 Desember 2026 (Telah Berakhir untuk Intake 2027) (Batas Intake Maret 2027 Semester 2)",
       "misPortal": "Maret - April 2027 (Malaysia International Scholarship)",
       "usmIntakeOctober": "Paling lambat Juli 2027 (Intake Oktober 2027 Semester 1)"
     },
@@ -1301,7 +1301,7 @@ const SCHOLARSHIP_DATA = [
     "notes": "USM menyandang predikat APEX University (Accelerated Programme for Excellence) di Malaysia.",
     "nearestDeadline": {
       "date": "2026-12-31",
-      "displayDate": "31 Desember 2026 (Sudah Lewat untuk Intake 2027) 2026",
+      "displayDate": "31 Desember 2026 (Telah Berakhir untuk Intake 2027)",
       "scheme": "USM Intake Maret 2027 (Semester 2)",
       "description": "Batas submit proposal riset & aplikasi online pascasarjana USM"
     }
@@ -1313,7 +1313,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇲🇾",
     "scholarshipName": "Malaysia International Scholarship (MIS) & MMU Postgraduate Merit Scholarship",
     "scholarshipType": "Fully Funded (MIS) / Partial to Full Tuition Waiver",
-    "coverageLevel": "Full Ride to Partial",
+    "coverageLevel": "Full–Partial",
     "university": "Multimedia University (MMU)",
     "city": "Cyberjaya",
     "campus": "Cyberjaya Main Campus",
@@ -1375,7 +1375,7 @@ const SCHOLARSHIP_DATA = [
     "countryFlag": "🇲🇾",
     "scholarshipName": "Taylor's University Postgraduate Merit Scholarship & Research Scholarship",
     "scholarshipType": "Partial to Full Tuition Waiver (50% - 100%)",
-    "coverageLevel": "Partial to Full",
+    "coverageLevel": "Full–Partial",
     "university": "Taylor's University",
     "city": "Subang Jaya, Selangor",
     "campus": "Lakeside Campus",

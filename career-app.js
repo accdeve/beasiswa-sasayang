@@ -112,51 +112,50 @@
     }, 0);
 
     careerSection.innerHTML = `
-      <div style="margin-bottom:28px;">
-        <h2 style="margin:0 0 6px;font-size:1.85rem;font-weight:700;color:#1D1D1F;letter-spacing:-0.02em;">
-          Pantauan Karier — Sasa &amp; Adit
-        </h2>
-        <p style="margin:0 0 20px;color:#86868B;font-size:0.95rem;">
+      <div class="hero-header-centered" style="padding-bottom: 24px;">
+        <h1 class="page-hero-title">Pantauan Karier — Sasa &amp; Adit</h1>
+        <p class="page-hero-subtitle">
           BUMN 2027, CPNS 2026, MT &amp; Product, dan Apple DevOps Institute · ${totalRows} entri ditampilkan
         </p>
 
-        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;">
-          <div style="display:inline-flex;gap:4px;flex-wrap:wrap;background:#F5F5F7;padding:4px;border-radius:999px;">
-            ${persons
-              .map(
-                (p) => `
-              <button class="career-person-btn" data-person="${p}" style="
-                padding:7px 16px;border:none;border-radius:999px;font-weight:600;cursor:pointer;font-size:0.85rem;
-                background:${activePerson === p ? '#0071E3' : 'transparent'};
-                color:${activePerson === p ? '#fff' : '#1D1D1F'};
-              ">${p}</button>
-            `
-              )
-              .join('')}
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-bottom:14px;">
+          <div style="display:inline-flex;align-items:center;gap:8px;">
+            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Peserta:</span>
+            <div style="display:inline-flex;gap:4px;flex-wrap:wrap;background:#E5E5EA;padding:4px;border-radius:999px;">
+              ${persons
+                .map(
+                  (p) => `
+                <button class="career-person-btn pill-btn ${activePerson === p ? 'active' : ''}" data-person="${p}">${p}</button>
+              `
+                )
+                .join('')}
+            </div>
           </div>
 
-          <div style="display:inline-flex;gap:4px;flex-wrap:wrap;background:#F5F5F7;padding:4px;border-radius:999px;">
-            ${categories
-              .map(
-                (c) => `
-              <button class="career-cat-btn" data-cat="${c}" style="
-                padding:7px 14px;border:none;border-radius:999px;font-weight:500;cursor:pointer;font-size:0.83rem;
-                background:${activeCategory === c ? '#1D1D1F' : 'transparent'};
-                color:${activeCategory === c ? '#fff' : '#1D1D1F'};
-              ">${c}</button>
-            `
-              )
-              .join('')}
+          <div style="display:inline-flex;align-items:center;gap:8px;">
+            <span style="font-size:0.8rem;font-weight:600;color:#6E6E73;">Jalur:</span>
+            <div style="display:inline-flex;gap:4px;flex-wrap:wrap;background:#E5E5EA;padding:4px;border-radius:999px;">
+              ${categories
+                .map(
+                  (c) => `
+                <button class="career-cat-btn pill-btn ${activeCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>
+              `
+                )
+                .join('')}
+            </div>
           </div>
         </div>
 
-        <input
-          type="text"
-          id="careerSearchInput"
-          placeholder="Cari perusahaan, posisi, portal, syarat, atau kata kunci..."
-          value="${escapeHtml(searchQuery)}"
-          style="width:100%;padding:12px 16px;border:1px solid rgba(0,0,0,0.1);border-radius:12px;font-size:0.95rem;box-sizing:border-box;background:#F5F5F7;color:#1D1D1F;"
-        />
+        <div style="max-width:560px;margin:0 auto;">
+          <input
+            type="text"
+            id="careerSearchInput"
+            class="compact-search-input"
+            style="width:100%;"
+            placeholder="Cari perusahaan, posisi, portal, syarat, atau kata kunci..."
+            value="${escapeHtml(searchQuery)}"
+          />
+        </div>
       </div>
 
       ${filteredDatasets
@@ -170,6 +169,8 @@
 
           if (rows.length === 0 && q) return '';
 
+          const cleanNotes = (ds.notes || []).filter((n) => n.trim() !== ds.title.trim());
+
           return `
             <div style="margin-bottom:40px;">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
@@ -180,9 +181,9 @@
               </div>
 
               ${
-                ds.notes && ds.notes.length
-                  ? `<div style="background:#F5F5F7;border-left:3px solid #0071E3;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.85rem;line-height:1.55;color:#48484A;">
-                      ${ds.notes.map((n) => `<div style="margin-bottom:4px;">${formatCell(n)}</div>`).join('')}
+                cleanNotes.length
+                  ? `<div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.06);border-left:3px solid #0071E3;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:0.85rem;line-height:1.55;color:#48484A;">
+                      ${cleanNotes.map((n) => `<div style="margin-bottom:4px;">${formatCell(n)}</div>`).join('')}
                     </div>`
                   : ''
               }

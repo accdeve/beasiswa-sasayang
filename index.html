@@ -3,132 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study & Career Hub — Sasa & Adit</title>
-  <meta name="description" content="Dashboard perencanaan beasiswa S2 Design Experience untuk Sasa serta pantauan karier BUMN 2027, CPNS 2026, MT & Product, dan Apple DevOps untuk Sasa dan Adit.">
+  <title>Sasa's Study Hub — Beasiswa S2 &amp; Pantauan Karier</title>
+  <meta name="description" content="Planner pribadi Sasa untuk beasiswa S2 Design Experience (2026–2027) serta pantauan karier Sasa &amp; Adit.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- Sticky Site Navigation -->
-  <header class="site-nav">
-    <div class="container">
-      <div class="nav-inner">
-        <a href="#" class="brand-logo" id="brandLogo">
-          <div class="brand-text">
-            <h1>Study &amp; Career Hub</h1>
-            <span>Sasa &amp; Adit · Perencanaan 2026–2027</span>
-          </div>
-        </a>
+  <!-- Floating Pill Navigation (Apple HIG) -->
+  <header class="site-nav-wrapper">
+    <div class="site-nav-pill">
+      <a href="#dashboard" class="brand-logo" id="brandLogo">
+        <svg class="brand-svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5zm0 9l-7-3.5V14c0 3.5 3.1 6 7 6s7-2.5 7-6V7.5L12 11z"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">Sasa's Study Hub</span>
+        </div>
+      </a>
 
-        <nav aria-label="Navigasi Utama">
-          <ul class="nav-links">
-            <li>
-              <button class="nav-btn active" data-nav-view="dashboard" id="navDashboardBtn">
-                Ringkasan
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn" data-nav-view="programs" id="navProgramsBtn">
-                Beasiswa S2 (Sasa)
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn" data-nav-view="career" id="navCareerBtn">
-                Pantauan Karier
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn" data-nav-view="bookmarks" id="navBookmarksBtn">
-                Tersimpan <span class="badge-count" id="bookmarkCountBadge">0</span>
-              </button>
-            </li>
-          </ul>
-        </nav>
+      <nav aria-label="Navigasi Utama" class="nav-desktop">
+        <ul class="nav-links">
+          <li>
+            <button class="nav-btn active" data-nav-view="dashboard" id="navDashboardBtn">
+              Dashboard
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" data-nav-view="programs" id="navProgramsBtn">
+              Beasiswa
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" data-nav-view="career" id="navCareerBtn">
+              Karier
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" data-nav-view="bookmarks" id="navBookmarksBtn">
+              Tersimpan <span class="badge-count" id="bookmarkCountBadge">0</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-right">
+        <button class="avatar-pill" id="profileQuickBtn" title="Profil Sasa: IPK 3.62 · S1 Teknik Industri USK" onclick="switchMainView('dashboard')">S</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka Menu" aria-expanded="false">☰</button>
       </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" style="display: none;">
+      <button class="nav-btn" onclick="switchMainView('dashboard'); closeMobileMenu();">Dashboard</button>
+      <button class="nav-btn" onclick="switchMainView('programs'); closeMobileMenu();">Beasiswa</button>
+      <button class="nav-btn" onclick="switchMainView('career'); closeMobileMenu();">Karier</button>
+      <button class="nav-btn" onclick="switchMainView('bookmarks'); closeMobileMenu();">Tersimpan</button>
     </div>
   </header>
 
   <main>
-    <!-- Dashboard Overview Section -->
-    <section id="dashboardSection" class="container" style="padding: 36px 20px 64px;">
+    <!-- View 1: Dashboard Overview -->
+    <section id="dashboardSection" class="page-container" style="display: block;">
       <!-- Populated dynamically by dashboard-app.js -->
     </section>
 
-    <!-- Scholarship Filters & Controls -->
-    <section class="controls-section" id="controlsSection" style="display: none;">
-      <div class="container">
-        <div class="controls-card">
-          <div class="search-box">
-            <input
-              type="text"
-              id="searchInput"
-              class="search-input"
-              placeholder="Cari universitas, jurusan, kota, atau kata kunci..."
-              aria-label="Cari Beasiswa"
-            >
-          </div>
+    <!-- View 2: Scholarship Planner (Mockup Style) -->
+    <section id="scholarshipViewSection" class="page-container" style="display: none;">
+      <div class="hero-header-centered">
+        <h1 class="page-hero-title" id="scholarshipHeroTitle">Beasiswa S2 Design Experience</h1>
+        <p class="page-hero-subtitle">
+          Rencanakan, lacak, dan kelola aplikasi beasiswa S2 Design Experience kamu
+          <br class="hide-mobile">— rekomendasi, tenggat, dan kesiapan dalam satu tempat
+        </p>
 
-          <div class="filter-row">
-            <div class="filter-group-title">
-              <span>Negara Tujuan</span>
-            </div>
-            <div class="country-pills" id="countryPillsContainer"></div>
+        <!-- Segmented Control Pill Bar -->
+        <div class="segmented-bar-wrap">
+          <div class="segmented-bar" id="countryPillsContainer" role="tablist" aria-label="Filter dan Urutan Beasiswa">
+            <!-- Rendered by app.js: Urgensi | Kecocokan | Korea | Jepang | Hungaria | Eropa | Rusia | Malaysia -->
           </div>
+        </div>
 
-          <div class="sub-filters">
-            <div class="sub-filter-group">
-              <label for="coverageSelect" class="filter-group-title">Pendanaan</label>
-              <select id="coverageSelect" class="select-brutal">
-                <option value="all">Semua Tipe Pendanaan</option>
-                <option value="full">Full Ride</option>
-                <option value="partial">Partial / Tuition Waiver / Self-Funded</option>
-              </select>
-            </div>
+        <!-- Secondary Search & Clean Filters -->
+        <div class="compact-filter-bar" id="compactFilterBar">
+          <input
+            type="text"
+            id="searchInput"
+            class="compact-search-input"
+            placeholder="Cari kampus, jurusan, atau beasiswa..."
+            aria-label="Cari Beasiswa"
+          >
+          <select id="coverageSelect" class="compact-select" aria-label="Filter Pendanaan">
+            <option value="all">Semua Pendanaan</option>
+            <option value="full">Full Ride saja</option>
+            <option value="partial">Full–Partial / Partial</option>
+            <option value="self">Tanpa Beasiswa</option>
+          </select>
+          <label class="compact-checkbox-label">
+            <input type="checkbox" id="hideExpiredCheckbox" checked>
+            <span>Sembunyikan yang berakhir</span>
+          </label>
+        </div>
+      </div>
 
-            <div class="sub-filter-group">
-              <label for="sortSelect" class="filter-group-title">Urutkan</label>
-              <select id="sortSelect" class="select-brutal">
-                <option value="default">Rekomendasi</option>
-                <option value="deadline">Deadline Terdekat</option>
-                <option value="university">Universitas (A–Z)</option>
-                <option value="country">Negara (A–Z)</option>
-              </select>
-            </div>
-          </div>
+      <!-- Grouped Apple HIG White List Card -->
+      <div class="grouped-list-card">
+        <div id="programsGrid" class="grouped-list-body">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+        <div class="grouped-list-footer" id="groupedListFooter">
+          Memuat daftar beasiswa...
         </div>
       </div>
     </section>
 
-    <!-- Main Content: Scholarship Grid -->
-    <section class="main-content-section" id="programsSection" style="display: none;">
-      <div class="container">
-        <div class="section-header-bar">
-          <h2 class="section-heading">
-            <span id="sectionHeadingTitle">Direktori Program S2</span>
-            <span class="results-count-badge" id="resultsCountBadge">Memuat...</span>
-          </h2>
-        </div>
-
-        <div class="programs-grid" id="programsGrid"></div>
-      </div>
-    </section>
-
-    <!-- Career Tracker Section (Sasa & Adit) -->
-    <section id="careerSection" class="container" style="display: none; padding: 36px 20px 64px;">
+    <!-- View 3: Career Tracker (Sasa & Adit) -->
+    <section id="careerSection" class="page-container" style="display: none;">
       <!-- Populated dynamically by career-app.js -->
     </section>
   </main>
 
-  <!-- Floating Comparison Dock -->
+  <!-- Floating Comparison Dock (Sticky Bottom) -->
   <div class="compare-dock" id="compareDock" role="region" aria-label="Dock Perbandingan Beasiswa">
     <div class="compare-pill-info">
       <span>Bandingkan: <strong id="compareCountText">0 / 3 Terpilih</strong></span>
     </div>
     <div class="compare-actions">
-      <button class="btn-detail" id="openCompareBtn" style="padding: 8px 16px; font-size: 0.85rem;">
+      <button class="btn-apple-primary" id="openCompareBtn" style="padding: 7px 16px; font-size: 0.84rem;">
         Buka Perbandingan
       </button>
-      <button class="nav-btn" id="clearCompareBtn" style="padding: 8px 12px; font-size: 0.85rem;">
+      <button class="btn-apple-secondary" id="clearCompareBtn" style="padding: 7px 12px; font-size: 0.84rem;">
         Reset
       </button>
     </div>
@@ -145,7 +148,7 @@
       <div class="modal-header-strip">
         <div class="modal-title-area">
           <h2>Perbandingan Program &amp; Beasiswa</h2>
-          <p>Syarat bahasa, pendanaan, lokasi, dan kebutuhan portofolio</p>
+          <p>Deadline, kecocokan profil Sasa (IPK 3.62), pendanaan, dan kesiapan berkas</p>
         </div>
         <button class="modal-close-btn" id="compareModalCloseBtn" aria-label="Tutup">✕</button>
       </div>
@@ -153,13 +156,11 @@
     </div>
   </div>
 
-  <!-- Site Footer -->
+  <!-- Honest Planner Footer -->
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-bottom">
-        <div>Study &amp; Career Hub · Sasa &amp; Adit</div>
-        <div>Data diverifikasi 6 Desember 2026 · Selalu cek ulang portal resmi sebelum mendaftar</div>
-      </div>
+    <div class="page-container footer-inner-clean">
+      <div>Planner pribadi Sasa &amp; Adit · Data belum semuanya terverifikasi resmi, cek portal universitas sebelum mendaftar.</div>
+      <div>Diperbarui 6 Desember 2026</div>
     </div>
   </footer>
 

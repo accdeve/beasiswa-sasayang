@@ -5,15 +5,16 @@
 
 // State Management
 const state = {
-  currentCountry: "Korea", // Filter per negara langsung (Default: Korea)
+  currentCountry: "Urgensi", // Default view: Urgensi (sesuai mockup Apple HIG)
   searchQuery: "",
   coverageFilter: "all",
-  sortBy: "default",
+  hideExpired: true,
+  sortBy: "deadline",
   activeTab: "programs", // 'programs' | 'bookmarks'
   bookmarks: JSON.parse(localStorage.getItem("dx_scholarship_bookmarks") || "[]"),
-  compareList: [],
+  compareList: JSON.parse(localStorage.getItem("sasa_compare_list") || "[]"),
   campusChecklists: JSON.parse(localStorage.getItem("sasa_campus_checklists") || "{}"),
-  soundEnabled: true,
+  soundEnabled: false,
   currentModalProgramId: null,
   currentModalTab: "checklist" // 'checklist' | 'timeline' | 'info'
 };
@@ -102,50 +103,48 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCountryPills();
   renderPrograms();
   updateBookmarkBadges();
+  updateCompareDock();
   setupEventListeners();
 });
 
 // ==========================================================================
-// COUNTRY PILLS RENDER (Filter Khusus Per Negara - Tanpa "Semua Negara")
+// SEGMENTED CONTROL RENDER (Urgensi | Kecocokan | 6 Negara)
 // ==========================================================================
 function renderCountryPills() {
-  const countries = [
-    { name: "Korea", label: "🇰🇷 Korea", filterKey: "Korea" },
-    { name: "Jepang", label: "🇯🇵 Jepang", filterKey: "Jepang" },
-    { name: "Hungaria", label: "🇭🇺 Hungaria", filterKey: "Hungaria" },
-    { name: "Europe", label: "🇪🇺 Eropa (EU)", filterKey: "Europe" },
-    { name: "Rusia", label: "🇷🇺 Rusia", filterKey: "Rusia" },
-    { name: "Malaysia", label: "🇲🇾 Malaysia", filterKey: "Malaysia" }
+  const tabs = [
+    { label: "Urgensi", filterKey: "Urgensi" },
+    { label: "Kecocokan", filterKey: "Kecocokan" },
+    { label: "Korea", filterKey: "Korea" },
+    { label: "Jepang", filterKey: "Jepang" },
+    { label: "Hungaria", filterKey: "Hungaria" },
+    { label: "Eropa", filterKey: "Europe" },
+    { label: "Rusia", filterKey: "Rusia" },
+    { label: "Malaysia", filterKey: "Malaysia" }
   ];
 
   if (!countryPillsContainer) return;
 
-  countryPillsContainer.innerHTML = countries.map(c => {
-    const count = SCHOLARSHIP_DATA.filter(item => item.country === c.filterKey).length;
-    const isActive = state.currentCountry === c.filterKey ? "active" : "";
+  countryPillsContainer.innerHTML = tabs.map(t => {
+    const isActive = state.currentCountry === t.filterKey ? "active" : "";
     return `
-      <button class="pill-btn ${isActive}" data-country="${c.filterKey}">
-        ${c.label}
-        <span class="pill-count">${count}</span>
+      <button class="pill-btn ${isActive}" data-country="${t.filterKey}" role="tab" aria-selected="${isActive === 'active'}">
+        ${t.label}
       </button>
     `;
   }).join("");
 
-  // Attach click listener
   countryPillsContainer.querySelectorAll(".pill-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      sfx.playPop();
       state.currentCountry = btn.getAttribute("data-country");
-      countryPillsContainer.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      countryPillsContainer.querySelectorAll(".pill-btn").forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       btn.classList.add("active");
-      
-      // If was viewing bookmarks, switch back to regular program list
+      btn.setAttribute("aria-selected", "true");
+
       if (state.activeTab === "bookmarks") {
         state.activeTab = "programs";
-        navViewButtons.forEach(b => {
-          if (b.getAttribute("data-nav-view") === "programs") b.classList.add("active");
-          else b.classList.remove("active");
-        });
       }
 
       renderPrograms();
@@ -154,11 +153,42 @@ function renderCountryPills() {
 }
 
 // ==========================================================================
-// FILTER & SORT DATA
+// PROFIL SASA FIT CHECKER (IPK 3.62 & Target IELTS 6.5)
+// ==========================================================================
+function getProfileFitInfo(item) {
+  const SASA_GPA = 3.62;
+  const gpaText = (item.requirements && item.requirements.gpa) || "";
+  const langText = (item.requirements && item.requirements.language) || "";
+
+  // Extract min GPA numbers (ignore 4.0 / 3.00 scale denominator)
+  const gpaMatches = gpaText.match(/([23]\.\d{1,2})/g) || [];
+  let maxMinGpa = 3.0;
+  gpaMatches.forEach(numStr => {
+    const val = parseFloat(numStr);
+    if (val <= 3.9 && val > maxMinGpa) maxMinGpa = val;
+  });
+
+  const needsHighIelts = /IELTS\s*(min\.?\s*)?7\.0|TOEFL\s*(iBT\s*)?(min\.?\s*)?(90|100)/i.test(langText);
+
+  if (SASA_GPA < maxMinGpa) {
+    return { label: "Tidak Lolos", className: "chip-fit-fail", score: 0 };
+  }
+  if (needsHighIelts || (SASA_GPA - maxMinGpa) <= 0.25) {
+    return { label: "Borderline", className: "chip-fit-borderline", score: 1 };
+  }
+  return { label: "Lolos", className: "chip-fit-pass", score: 2 };
+}
+
+// ==========================================================================
+// FILTER & SORT DATA (Expired selalu turun ke bawah, tidak pernah di atas)
 // ==========================================================================
 function getFilteredData() {
+  const hideExpEl = document.getElementById("hideExpiredCheckbox");
+  const hideExpired = state.activeTab === "bookmarks" ? false : (hideExpEl ? hideExpEl.checked : state.hideExpired);
+
   return SCHOLARSHIP_DATA.filter(item => {
-    // If in bookmarks tab, show only bookmarked items
+    const dl = getNearestDeadlineInfo(item);
+
     if (state.activeTab === "bookmarks") {
       const isBookmarked = state.bookmarks.includes(item.id);
       const q = state.searchQuery.toLowerCase().trim();
@@ -170,39 +200,48 @@ function getFilteredData() {
       return isBookmarked && matchesSearch;
     }
 
-    // Strict filter per negara
-    const matchesCountry = item.country === state.currentCountry;
+    if (hideExpired && dl.daysLeft < 0) return false;
 
-    // Search Query (matches uni, program, city, scholarship, keywords)
+    const isModeTab = state.currentCountry === "Urgensi" || state.currentCountry === "Kecocokan";
+    const matchesCountry = isModeTab ? true : item.country === state.currentCountry;
+
     const q = state.searchQuery.toLowerCase().trim();
     const matchesSearch = !q || (
       item.university.toLowerCase().includes(q) ||
       item.programName.toLowerCase().includes(q) ||
       item.city.toLowerCase().includes(q) ||
       item.scholarshipName.toLowerCase().includes(q) ||
-      item.curriculumHighlights.some(curr => curr.toLowerCase().includes(q))
+      item.country.toLowerCase().includes(q)
     );
 
-    // Coverage Filter
     let matchesCoverage = true;
     if (state.coverageFilter === "full") {
-      matchesCoverage = item.coverageLevel.toLowerCase().includes("full");
+      matchesCoverage = item.coverageLevel === "Full Ride";
     } else if (state.coverageFilter === "partial") {
-      matchesCoverage = item.coverageLevel.toLowerCase().includes("partial");
+      matchesCoverage = item.coverageLevel.includes("Partial");
+    } else if (state.coverageFilter === "self") {
+      matchesCoverage = item.coverageLevel.includes("Tanpa Beasiswa");
     }
 
     return matchesCountry && matchesSearch && matchesCoverage;
   }).sort((a, b) => {
-    if (state.sortBy === "deadline") {
-      const dateA = new Date(a.nearestDeadline ? a.nearestDeadline.date : "2099-12-31").getTime();
-      const dateB = new Date(b.nearestDeadline ? b.nearestDeadline.date : "2099-12-31").getTime();
-      return dateA - dateB;
-    } else if (state.sortBy === "university") {
-      return a.university.localeCompare(b.university);
-    } else if (state.sortBy === "country") {
-      return a.country.localeCompare(b.country);
+    const dlA = getNearestDeadlineInfo(a);
+    const dlB = getNearestDeadlineInfo(b);
+    const expA = dlA.daysLeft < 0 ? 1 : 0;
+    const expB = dlB.daysLeft < 0 ? 1 : 0;
+
+    // Always place expired programs at the bottom
+    if (expA !== expB) return expA - expB;
+
+    if (state.currentCountry === "Kecocokan") {
+      const fitA = getProfileFitInfo(a).score;
+      const fitB = getProfileFitInfo(b).score;
+      if (fitB !== fitA) return fitB - fitA;
+      return dlA.daysLeft - dlB.daysLeft;
     }
-    return 0; // Default ordering
+
+    // Default / Urgensi / Country: sort active deadlines ascending (nearest first)
+    return dlA.daysLeft - dlB.daysLeft;
   });
 }
 
@@ -317,45 +356,38 @@ function formatGPAForCard(raw) {
 // ==========================================================================
 function renderPrograms() {
   const filtered = getFilteredData();
-  const countryDisplayName = {
-    "Korea": "Korea Selatan",
-    "Jepang": "Jepang",
-    "Hungaria": "Hungaria",
-    "Europe": "Eropa (EU)",
-    "Rusia": "Rusia",
-    "Malaysia": "Malaysia"
-  }[state.currentCountry] || state.currentCountry;
+  const heroTitle = document.getElementById("scholarshipHeroTitle");
+  const groupedListFooter = document.getElementById("groupedListFooter");
 
-  const sectionHeadingTitle = document.getElementById("sectionHeadingTitle");
-  if (sectionHeadingTitle) {
-    sectionHeadingTitle.textContent = state.activeTab === "bookmarks"
-      ? "Program Tersimpan"
-      : `Program S2 di ${countryDisplayName}`;
+  if (heroTitle) {
+    heroTitle.textContent = state.activeTab === "bookmarks"
+      ? "Beasiswa Tersimpan"
+      : "Beasiswa S2 Design Experience";
   }
 
-  resultsCountBadge.textContent = `${filtered.length} Kampus`;
+  if (groupedListFooter) {
+    groupedListFooter.textContent = `Menampilkan ${filtered.length} beasiswa · Diperbarui 6 Des 2026 · Data tenggat mengikuti zona waktu lokal`;
+  }
 
   if (filtered.length === 0) {
     if (state.activeTab === "bookmarks") {
       programsGrid.innerHTML = `
         <div class="empty-state">
-          <span style="font-size: 3rem;">★</span>
-          <h3>Belum Ada Program yang Disimpan</h3>
-          <p style="color: #666; max-width: 440px; margin: 0 auto 18px;">
-            Sasayang belum menandai kampus favorit. Klik tombol bintang (☆) pada kartu kampus untuk menyimpannya di sini.
+          <h3 style="margin: 0 0 8px;">Belum Ada Program Tersimpan</h3>
+          <p style="color: #6E6E73; max-width: 440px; margin: 0 auto 18px; font-size: 0.9rem;">
+            Tandai kampus favorit dengan tombol bintang (☆) agar muncul di daftar ini.
           </p>
-          <button class="nav-btn" onclick="showAllPrograms()">Lihat Semua Kampus</button>
+          <button class="btn-apple-primary" onclick="showAllPrograms()">Lihat Semua Beasiswa</button>
         </div>
       `;
     } else {
       programsGrid.innerHTML = `
         <div class="empty-state">
-          <span style="font-size: 3rem;">🔍</span>
-          <h3>Tidak Ada Program yang Cocok di ${countryDisplayName}</h3>
-          <p style="color: #666; max-width: 440px; margin: 0 auto 18px;">
-            Tidak ada program yang memenuhi kriteria pencarian di ${countryDisplayName}. Coba ubah kata kunci atau pilih negara lain di atas.
+          <h3 style="margin: 0 0 8px;">Tidak Ada Program yang Cocok</h3>
+          <p style="color: #6E6E73; max-width: 440px; margin: 0 auto 18px; font-size: 0.9rem;">
+            Coba ubah kata kunci pencarian, filter pendanaan, atau nonaktifkan "Sembunyikan yang berakhir".
           </p>
-          <button class="nav-btn" onclick="resetFilters()">Reset Filter</button>
+          <button class="btn-apple-primary" onclick="resetFilters()">Reset Filter</button>
         </div>
       `;
     }
@@ -365,110 +397,100 @@ function renderPrograms() {
   programsGrid.innerHTML = filtered.map(item => {
     const isBookmarked = state.bookmarks.includes(item.id);
     const isInCompare = state.compareList.includes(item.id);
-    const isFullRide = item.coverageLevel.includes("Full");
     const stats = getCampusChecklistStats(item.id);
     const dl = getNearestDeadlineInfo(item);
+    const fit = getProfileFitInfo(item);
+    const isExpired = dl.daysLeft < 0;
+
+    let urgencyChipClass = "chip-urgency-soon";
+    let urgencyLabel = `${dl.daysLeft} hari lagi`;
+    if (isExpired) {
+      urgencyChipClass = "chip-urgency-closed";
+      urgencyLabel = "Telah Berakhir";
+    } else if (dl.daysLeft === 0) {
+      urgencyChipClass = "chip-urgency-warn";
+      urgencyLabel = "Hari Ini";
+    } else if (dl.daysLeft <= 14) {
+      urgencyChipClass = "chip-urgency-soon";
+      urgencyLabel = `${dl.daysLeft} hari lagi`;
+    } else if (dl.daysLeft <= 45) {
+      urgencyChipClass = "chip-urgency-soon";
+      urgencyLabel = `${dl.daysLeft} hari lagi`;
+    } else {
+      urgencyChipClass = "chip-urgency-warn";
+      urgencyLabel = `${dl.daysLeft} hari lagi`;
+    }
+
+    const countryLabel = item.country === "Europe" ? item.city : item.country;
 
     return `
-      <article class="scholarship-card" data-id="${item.id}">
-        <div class="card-top-strip">
-          <div class="country-meta">
-            <span class="country-flag-icon">${item.countryFlag}</span>
-            <span>${item.country} · ${item.city}</span>
+      <article class="scholarship-list-row ${isExpired ? 'is-expired' : ''}" data-id="${item.id}">
+        <div class="row-main">
+          <button class="row-univ-btn" onclick="openDetailModal('${item.id}', 'checklist')">
+            ${item.university}
+          </button>
+          <div class="row-meta-line">
+            ${countryLabel} · ${item.programName} · ${item.scholarshipName} · <strong>${item.coverageLevel}</strong>
           </div>
-          <span class="coverage-pill ${isFullRide ? 'full-ride' : 'partial'}">
-            ${item.coverageLevel}
-          </span>
         </div>
 
-        <div class="card-body">
-          <div class="university-name">${item.university}</div>
-          <h3 class="program-title">${item.programName}</h3>
-          <div class="scholarship-name-badge">${item.scholarshipName}</div>
-
-          <div class="card-nearest-deadline ${dl.urgencyLevel}" title="${dl.description}">
-            <div class="deadline-badge-header">
-              <span class="deadline-badge-countdown">${dl.countdownText}</span>
-              <span class="deadline-badge-date">${dl.displayDate}</span>
-            </div>
-            <div class="deadline-badge-scheme">
-              <span class="deadline-badge-label">Jalur:</span> <strong>${dl.scheme}</strong>
-            </div>
+        <div class="row-status-col">
+          <div class="row-deadline-date">${dl.displayDate}</div>
+          <div class="row-chips">
+            ${!isExpired ? `<span class="status-chip ${fit.className}">${fit.label}</span>` : ''}
+            <span class="status-chip ${urgencyChipClass}">${urgencyLabel}</span>
           </div>
-
-          <div class="specs-grid">
-            <div class="spec-item" title="${item.requirements.language}">
-              <span class="spec-label">Bahasa Inggris</span>
-              <span class="spec-val">${formatLanguageForCard(item.requirements.language)}</span>
+          <div class="row-progress-wrap">
+            <div class="row-progress-track">
+              <div class="row-progress-fill" style="width: ${stats.pct}%;"></div>
             </div>
-            <div class="spec-item" title="${item.requirements.gpa}">
-              <span class="spec-label">Syarat IPK</span>
-              <span class="spec-val">${formatGPAForCard(item.requirements.gpa)}</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Portofolio UX</span>
-              <span class="spec-val">${item.requirements.portfolioRequirement.isMandatory ? 'Wajib' : 'Nilai Plus'}</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Kesiapan Berkas</span>
-              <span class="spec-val" style="color: ${stats.pct === 100 ? '#00875A' : (stats.pct > 0 ? '#B45309' : '#1D1D1F')};">
-                ${stats.checked}/${stats.total} (${stats.pct}%)
-              </span>
-            </div>
+            <div class="row-progress-text">Checklist ${stats.checked}/${stats.total} selesai</div>
           </div>
+        </div>
 
-          <div class="card-direct-links">
-            <a href="${item.officialUrl}" target="_blank" rel="noopener noreferrer" class="chip-link" title="Buka website resmi departemen">
-              Web Jurusan ›
-            </a>
-            <a href="${item.portalUrl}" target="_blank" rel="noopener noreferrer" class="chip-link" title="Buka portal resmi beasiswa">
-              Portal Beasiswa ›
-            </a>
-          </div>
-
-          <div class="card-footer">
-            <button class="btn-detail" onclick="openDetailModal('${item.id}', 'checklist')">
-              Detail, Checklist &amp; Jadwal ›
-            </button>
-            <button class="btn-icon-action ${isBookmarked ? 'bookmarked' : ''}" 
-                    title="Simpan Beasiswa" 
-                    onclick="toggleBookmark('${item.id}')">
-              ${isBookmarked ? '★' : '☆'}
-            </button>
-            <button class="btn-icon-action ${isInCompare ? 'in-compare' : ''}" 
-                    title="Bandingkan Program" 
-                    onclick="toggleCompare('${item.id}')">
-              Bandingkan
-            </button>
-          </div>
+        <div class="row-actions-col">
+          <button class="${isExpired ? 'btn-apple-secondary' : 'btn-apple-primary'}" onclick="openDetailModal('${item.id}', 'checklist')">
+            Lihat Detail
+          </button>
+          <button class="btn-icon-subtle ${isBookmarked ? 'active' : ''}"
+                  title="Simpan Beasiswa"
+                  aria-label="Simpan ${item.university}"
+                  onclick="toggleBookmark('${item.id}')">
+            ${isBookmarked ? '★' : '☆'}
+          </button>
+          <button class="btn-icon-subtle ${isInCompare ? 'active' : ''}"
+                  title="Bandingkan Program"
+                  aria-label="Bandingkan ${item.university}"
+                  onclick="toggleCompare('${item.id}')">
+            ${isInCompare ? '✓ Banding' : 'Banding'}
+          </button>
         </div>
       </article>
     `;
   }).join("");
 }
 
-// Reset filter
 window.resetFilters = function() {
-  sfx.playSnap();
-  state.currentCountry = "Korea";
+  state.currentCountry = "Urgensi";
   state.searchQuery = "";
   state.coverageFilter = "all";
-  state.sortBy = "default";
+  state.hideExpired = true;
   state.activeTab = "programs";
-  searchInput.value = "";
-  coverageSelect.value = "all";
-  sortSelect.value = "default";
+  if (searchInput) searchInput.value = "";
+  if (coverageSelect) coverageSelect.value = "all";
+  const hideExpEl = document.getElementById("hideExpiredCheckbox");
+  if (hideExpEl) hideExpEl.checked = true;
   renderCountryPills();
   renderPrograms();
 };
 
 window.showAllPrograms = function() {
-  state.activeTab = "programs";
-  navViewButtons.forEach(b => {
-    if (b.getAttribute("data-nav-view") === "programs") b.classList.add("active");
-    else b.classList.remove("active");
-  });
-  renderPrograms();
+  if (typeof window.switchMainView === "function") {
+    window.switchMainView("programs");
+  } else {
+    state.activeTab = "programs";
+    renderPrograms();
+  }
 };
 
 // ==========================================================================
@@ -892,20 +914,20 @@ function renderDetailModalContent(program) {
                 <ul class="checklist-items-list">
                   ${cat.items.map(item => `
                     <li class="checklist-row">
-                      <div class="checklist-left" onclick="toggleModalChecklistItem('${program.id}', '${cat.categoryKey}', '${item.id}')">
-                        <div class="brutal-checkbox ${item.checked ? 'checked' : ''}">
-                          ${item.checked ? '✓' : ''}
-                        </div>
+                      <label class="checklist-left">
+                        <input type="checkbox" class="checklist-native-cb"
+                               ${item.checked ? 'checked' : ''}
+                               onchange="toggleModalChecklistItem('${program.id}', '${cat.categoryKey}', '${item.id}')">
                         <span class="checklist-label-text ${item.checked ? 'checked' : ''}">
                           ${item.text}
                         </span>
                         <span class="item-badge-req ${item.required ? 'required' : 'optional'}">
                           ${item.required ? 'Wajib' : 'Opsional'}
                         </span>
-                      </div>
+                      </label>
                       ${item.isCustom ? `
                         <button class="checklist-item-del-btn" title="Hapus catatan ini" onclick="deleteModalChecklistItem('${program.id}', '${cat.categoryKey}', '${item.id}')">
-                          🗑️
+                          Hapus
                         </button>
                       ` : ''}
                     </li>
@@ -1164,7 +1186,6 @@ function updateBookmarkBadges() {
 // COMPARISON TOOL
 // ==========================================================================
 window.toggleCompare = function(id) {
-  sfx.playPop();
   const idx = state.compareList.indexOf(id);
   if (idx > -1) {
     state.compareList.splice(idx, 1);
@@ -1175,6 +1196,7 @@ window.toggleCompare = function(id) {
     }
     state.compareList.push(id);
   }
+  localStorage.setItem("sasa_compare_list", JSON.stringify(state.compareList));
   updateCompareDock();
   renderPrograms();
 
@@ -1202,8 +1224,8 @@ function updateCompareDock() {
 
 if (clearCompareBtn) {
   clearCompareBtn.addEventListener("click", () => {
-    sfx.playSnap();
     state.compareList = [];
+    localStorage.setItem("sasa_compare_list", "[]");
     updateCompareDock();
     renderPrograms();
   });
@@ -1239,18 +1261,39 @@ function renderCompareModal() {
     <table class="compare-table">
       <thead>
         <tr>
-          <th style="width: 160px;">Parameter</th>
+          <th style="width: 170px;">Parameter</th>
           ${items.map(it => `
             <th>
-              <div style="font-size: 1.1rem;">${it.countryFlag} ${it.university}</div>
-              <div style="font-size: 0.8rem; font-weight: 500; margin-top: 4px;">${it.programName}</div>
+              <div style="font-size: 1rem; font-weight: 700; color: #1D1D1F;">${it.university}</div>
+              <div style="font-size: 0.8rem; font-weight: 500; color: #6E6E73; margin-top: 4px;">${it.programName}</div>
             </th>
           `).join("")}
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="header-col">Negara & Kota</td>
+          <td class="header-col">Deadline Terdekat</td>
+          ${items.map(it => {
+            const dl = getNearestDeadlineInfo(it);
+            return `<td><strong>${dl.displayDate}</strong><br><span style="font-size:0.8rem;color:#6E6E73;">${dl.daysLeft < 0 ? 'Telah Berakhir' : dl.daysLeft + ' hari lagi'} · ${dl.scheme}</span></td>`;
+          }).join("")}
+        </tr>
+        <tr>
+          <td class="header-col">Kecocokan Profil Sasa</td>
+          ${items.map(it => {
+            const fit = getProfileFitInfo(it);
+            return `<td><span class="status-chip ${fit.className}">${fit.label}</span></td>`;
+          }).join("")}
+        </tr>
+        <tr>
+          <td class="header-col">Kesiapan Checklist</td>
+          ${items.map(it => {
+            const st = getCampusChecklistStats(it.id);
+            return `<td>${st.checked}/${st.total} (${st.pct}%)</td>`;
+          }).join("")}
+        </tr>
+        <tr>
+          <td class="header-col">Negara &amp; Kota</td>
           ${items.map(it => `<td><strong>${it.country}</strong> (${it.city})</td>`).join("")}
         </tr>
         <tr>
@@ -1258,16 +1301,12 @@ function renderCompareModal() {
           ${items.map(it => `<td>${it.scholarshipName}</td>`).join("")}
         </tr>
         <tr>
-          <td class="header-col">Tingkat Pendanaan</td>
-          ${items.map(it => `<td><span class="coverage-pill ${it.coverageLevel.includes('Full') ? 'full-ride' : 'partial'}">${it.coverageLevel}</span></td>`).join("")}
+          <td class="header-col">Pendanaan</td>
+          ${items.map(it => `<td><strong>${it.coverageLevel}</strong></td>`).join("")}
         </tr>
         <tr>
-          <td class="header-col">Uang Saku / Biaya Hidup</td>
+          <td class="header-col">Uang Saku / Manfaat</td>
           ${items.map(it => `<td>${it.fundingBenefits[1] || it.fundingBenefits[0]}</td>`).join("")}
-        </tr>
-        <tr>
-          <td class="header-col">Bahasa Pengantar</td>
-          ${items.map(it => `<td>${it.languageOfInstruction}</td>`).join("")}
         </tr>
         <tr>
           <td class="header-col">Syarat Bahasa Inggris</td>
@@ -1279,14 +1318,14 @@ function renderCompareModal() {
         </tr>
         <tr>
           <td class="header-col">Portofolio UX</td>
-          ${items.map(it => `<td>${it.requirements.portfolioRequirement.specs.substring(0, 120)}...</td>`).join("")}
+          ${items.map(it => `<td>${it.requirements.portfolioRequirement.specs}</td>`).join("")}
         </tr>
         <tr>
           <td class="header-col">Aksi</td>
           ${items.map(it => `
             <td>
-              <button class="nav-btn" onclick="closeCompareModal(); openDetailModal('${it.id}', 'checklist')">
-                Detail Lengkap ➔
+              <button class="btn-apple-primary" style="padding: 7px 14px; font-size: 0.8rem;" onclick="closeCompareModal(); openDetailModal('${it.id}', 'checklist')">
+                Lihat Detail ›
               </button>
             </td>
           `).join("")}
@@ -1296,11 +1335,7 @@ function renderCompareModal() {
   `;
 }
 
-// ==========================================================================
-// EVENT LISTENERS & NAVIGATION
-// ==========================================================================
 function setupEventListeners() {
-  // Search input with debounce
   let searchTimeout;
   if (searchInput) {
     searchInput.addEventListener("input", (e) => {
@@ -1308,56 +1343,25 @@ function setupEventListeners() {
       searchTimeout = setTimeout(() => {
         state.searchQuery = e.target.value;
         renderPrograms();
-      }, 180);
+      }, 150);
     });
   }
 
-  // Coverage filter
   if (coverageSelect) {
     coverageSelect.addEventListener("change", (e) => {
-      sfx.playPop();
       state.coverageFilter = e.target.value;
       renderPrograms();
     });
   }
 
-  // Sort select
-  if (sortSelect) {
-    sortSelect.addEventListener("change", (e) => {
-      sfx.playPop();
-      state.sortBy = e.target.value;
+  const hideExpEl = document.getElementById("hideExpiredCheckbox");
+  if (hideExpEl) {
+    hideExpEl.addEventListener("change", (e) => {
+      state.hideExpired = e.target.checked;
       renderPrograms();
     });
   }
 
-  // Navigation tab switcher (Direktori Kampus, Bookmarks)
-  navViewButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      sfx.playPop();
-      const targetView = btn.getAttribute("data-nav-view");
-      navViewButtons.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-
-      state.activeTab = targetView;
-
-      if (targetView === "programs" || targetView === "bookmarks") {
-        if (programsSection) programsSection.scrollIntoView({ behavior: "smooth" });
-        renderPrograms();
-      }
-    });
-  });
-
-  // Sound toggle button
-  const soundToggleBtn = document.getElementById("soundToggleBtn");
-  if (soundToggleBtn) {
-    soundToggleBtn.addEventListener("click", () => {
-      state.soundEnabled = !state.soundEnabled;
-      soundToggleBtn.textContent = state.soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-      sfx.playPop();
-    });
-  }
-
-  // Keyboard shortcut: ESC to close modals
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (detailModalOverlay && detailModalOverlay.classList.contains("active")) closeDetailModal();
