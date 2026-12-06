@@ -22,7 +22,7 @@
       </div>
       <div class="ticker-item">
         <span class="badge">🇪🇺 ERASMUS MUNDUS</span>
-        <span>SDSI Service Design Buka Pendaftaran Beasiswa Full Ride €1,400/bln</span>
+        <span>SDSI Service Design: Beasiswa EMJM Tidak Tersedia untuk 2027–2029 (Cek Info Resmi)</span>
       </div>
       <div class="ticker-item">
         <span class="badge">🇰🇷 GKS KOREA</span>
@@ -59,17 +59,17 @@
           <ul class="nav-links">
             <li>
               <button class="nav-btn active" data-nav-view="programs" id="navProgramsBtn">
-                🎓 Direktori Kampus
+                🎓 Beasiswa S2 (Sasa)
+              </button>
+            </li>
+            <li>
+              <button class="nav-btn" data-nav-view="career" id="navCareerBtn">
+                💼 Pantauan Karier (Sasa & Adit)
               </button>
             </li>
             <li>
               <button class="nav-btn" data-nav-view="bookmarks" id="navBookmarksBtn">
                 ★ Tersimpan <span class="badge-count" id="bookmarkCountBadge">0</span>
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn" id="soundToggleBtn" title="Aktifkan/Matikan Suara Klik">
-                🔊 Sound: ON
               </button>
             </li>
           </ul>
@@ -98,7 +98,7 @@
             <div class="sasa-note-content">
               <h4>Catatan Spesial Buat Sasayang</h4>
               <p>
-                Aku bikinin web ini khusus buat kamu biar pencarian beasiswa S2 kamu jauh lebih gampang dan terarah! Pilih negara tujuan di bawah ini (Korea, Jepang, Hungaria, Eropa, Rusia, atau Malaysia). Klik kartu kampus manapun untuk membuka <strong>Checklist Dokumen & Portofolio</strong> serta <strong>Jadwal Deadline Resmi</strong> khusus kampus tersebut. Semangat ya sayang, impianmu pasti terwujud! 💕
+                Aku bikinin web ini khusus buat kamu biar pencarian beasiswa S2 kamu jauh lebih gampang dan terarah! Pilih negara tujuan di bawah ini (Korea, Jepang, Hungaria, Eropa, Rusia, atau Malaysia). Klik kartu kampus manapun untuk membuka <strong>Checklist Dokumen & Portofolio</strong> serta <strong>Jadwal (perlu verifikasi)</strong> khusus kampus tersebut. Semangat ya sayang, impianmu pasti terwujud! 💕
               </p>
             </div>
           </div>
@@ -167,6 +167,7 @@
               <label for="sortSelect" class="filter-group-title">↕️ Urutkan:</label>
               <select id="sortSelect" class="select-brutal">
                 <option value="default">Rekomendasi Terbaik</option>
+                <option value="deadline">⏳ Deadline Paling Dekat</option>
                 <option value="university">Nama Universitas (A - Z)</option>
                 <option value="country">Negara (A - Z)</option>
               </select>
@@ -191,6 +192,10 @@
           <!-- Rendered dynamically by JS -->
         </div>
       </div>
+    </section>
+    <!-- Career Tracker Section (Sasa & Adit) -->
+    <section id="careerSection" class="container" style="display: none; padding: 32px 20px 64px;">
+      <!-- Populated dynamically by career-app.js -->
     </section>
   </main>
 
@@ -265,6 +270,8 @@
 
   <!-- Scripts -->
   <script src="data.js"></script>
+  <script src="career-data.js"></script>
   <script src="app.js"></script>
+  <script src="career-app.js"></script>
 </body>
 </html>

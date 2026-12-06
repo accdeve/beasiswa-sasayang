@@ -2088,4 +2088,461 @@ body {
   color: #444;
 }
 
+/* ==========================================================================
+   NEAREST DEADLINE BADGES & CALLOUTS (Neobrutalism Design)
+   ========================================================================== */
+.card-nearest-deadline {
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  box-shadow: 2px 2px 0px var(--border-color);
+  transition: transform 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 
+.card-nearest-deadline:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--border-color);
+}
+
+/* Urgency Themes */
+.card-nearest-deadline.critical {
+  background: #FFE4E6;
+  border-color: #000;
+}
+
+.card-nearest-deadline.warning {
+  background: #FEF9C3;
+  border-color: #000;
+}
+
+.card-nearest-deadline.safe {
+  background: #DCFCE7;
+  border-color: #000;
+}
+
+.deadline-badge-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-qbetween;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.deadline-badge-countdown {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.card-nearest-deadline.critical .deadline-badge-countdown {
+  background: var(--c-coral);
+  color: #fff;
+  animation: pulse-countdown 2s infinite ease-in-out;
+}
+
+.card-nearest-deadline.warning .deadline-badge-countdown {
+  background: #F59E0B;
+  color: #000;
+}
+
+.card-nearest-deadline.safe .deadline-badge-countdown {
+  background: #10B981;
+  color: #fff;
+}
+
+@keyframes pulse-countdown {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.88; transform: scale(1.02); }
+}
+
+.deadline-badge-date {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--c-black);
+}
+
+.deadline-badge-scheme {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: #222;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.deadline-badge-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: #555;
+  font-weight: 700;
+}
+
+/* Modal Header Nearest Deadline Banner */
+.modal-nearest-deadline-banner {
+  margin-top: 10px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  box-shadow: 2px 2px 0px var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-nearest-deadline-banner.critical {
+  background: #FFE4E6;
+}
+
+.modal-nearest-deadline-banner.warning {
+  background: #FEF9C3;
+}
+
+.modal-nearest-deadline-banner.safe {
+  background: #DCFCE7;
+}
+
+.modal-nd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-nd-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-color);
+}
+
+.modal-nearest-deadline-banner.critical .modal-nd-badge {
+  background: var(--c-coral);
+  color: #fff;
+}
+
+.modal-nearest-deadline-banner.warning .modal-nd-badge {
+  background: #F59E0B;
+  color: #000;
+}
+
+.modal-nearest-deadline-banner.safe .modal-nd-badge {
+  background: #10B981;
+  color: #fff;
+}
+
+.modal-nd-date {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--c-black);
+}
+
+.modal-nd-details {
+  font-size: 0.8rem;
+  color: #333;
+  line-height: 1.35;
+}
+
+/* Tab 2 Enhanced Deadline Callout */
+.modal-deadline-callout.critical {
+  background: #FFE4E6;
+}
+
+.modal-deadline-callout.warning {
+  background: #FEF9C3;
+}
+
+.modal-deadline-callout.safe {
+  background: #DCFCE7;
+}
+
+.callout-badge-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.callout-pill-urgent {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border: 1.5px solid #000;
+  border-radius: 4px;
+}
+
+.modal-deadline-callout.critical .callout-pill-urgent {
+  background: var(--c-coral);
+  color: #fff;
+}
+
+.modal-deadline-callout.warning .callout-pill-urgent {
+  background: #F59E0B;
+  color: #000;
+}
+
+.modal-deadline-callout.safe .callout-pill-urgent {
+  background: #10B981;
+  color: #fff;
+}
+
+.callout-date-highlight {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #000;
+}
+
+/* ==========================================================================
+   LOCALSTORAGE SYNC STATUS BAR & CONTROLS
+   ========================================================================== */
+.storage-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--c-white);
+  border: 2px solid var(--border-color);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  box-shadow: 2px 2px 0px var(--border-color);
+}
+
+.storage-sync-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #222;
+}
+
+.storage-dot {
+  width: 8px;
+  height: 8px;
+  background: #10B981;
+  border-radius: 50%;
+  border: 1px solid #000;
+  display: inline-block;
+  box-shadow: 0 0 5px #10B981;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.2); }
+}
+
+.btn-reset-checklist {
+  background: #FFF;
+  border: 1.5px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 1.5px 1.5px 0px var(--border-color);
+  transition: all 0.15s ease;
+}
+
+.btn-reset-checklist:hover {
+  background: #FFE4E6;
+  color: var(--c-coral);
+  transform: translate(-1px, -1px);
+  box-shadow: 2.5px 2.5px 0px var(--border-color);
+}
+
+
+
+
+
+
+/* ==========================================================================
+   APPLE-STYLE REDESIGN OVERRIDE (§4.3 & P2)
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-main: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-alt: #F5F5F7;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-width: 1px;
+  --border-thick: 1px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.1);
+  --shadow-active: 0 1px 4px rgba(0, 0, 0, 0.06);
+
+  --c-yellow: #F5F5F7;
+  --c-coral: #0071E3;
+  --c-cyan: #F5F5F7;
+  --c-green: #E8F5E9;
+  --c-purple: #F5F5F7;
+  --c-orange: #FFF4E5;
+  --c-blue: #0071E3;
+  --c-black: #1D1D1F;
+  --c-white: #FFFFFF;
+  --c-gray-100: #F5F5F7;
+  --c-gray-200: #E5E5EA;
+  --c-gray-600: #86868B;
+
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 980px !important;
+}
+
+.top-ticker {
+  background: #1D1D1F;
+  color: #F5F5F7;
+  border-bottom: none;
+  font-size: 0.8rem;
+}
+
+.top-ticker .badge {
+  background: #0071E3;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+}
+
+.site-nav {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: none;
+}
+
+.brand-icon {
+  background: #F5F5F7 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+
+.nav-btn {
+  background: transparent;
+  color: #1D1D1F;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  font-weight: 500;
+  padding: 8px 14px;
+}
+
+.nav-btn:hover {
+  background: #F5F5F7;
+  transform: none;
+}
+
+.nav-btn.active {
+  background: #0071E3;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+.hero-section {
+  background: #F5F5F7;
+  padding: 56px 0;
+}
+
+.hero-card,
+.sasa-note-card,
+.program-card,
+.filter-panel,
+.modal-content,
+.compare-dock {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06) !important;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #1D1D1F;
+}
+
+.highlight-yellow {
+  background: none !important;
+  color: #0071E3 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.sasa-badge,
+.badge-pill,
+.country-pill {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+
+.filter-pills,
+.country-filters {
+  background: #F5F5F7;
+  padding: 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.country-pill.active,
+.btn-primary,
+.btn-detail {
+  background: #0071E3 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+.btn,
+button {
+  border-radius: 999px;
+}
+
+.site-footer {
+  background: #F5F5F7;
+  color: #86868B;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.site-footer h3,
+.site-footer h4 {
+  color: #1D1D1F !important;
+}

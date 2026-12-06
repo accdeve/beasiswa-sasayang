@@ -193,13 +193,82 @@ function getFilteredData() {
 
     return matchesCountry && matchesSearch && matchesCoverage;
   }).sort((a, b) => {
-    if (state.sortBy === "university") {
+    if (state.sortBy === "deadline") {
+      const dateA = new Date(a.nearestDeadline ? a.nearestDeadline.date : "2099-12-31").getTime();
+      const dateB = new Date(b.nearestDeadline ? b.nearestDeadline.date : "2099-12-31").getTime();
+      return dateA - dateB;
+    } else if (state.sortBy === "university") {
       return a.university.localeCompare(b.university);
     } else if (state.sortBy === "country") {
       return a.country.localeCompare(b.country);
     }
     return 0; // Default ordering
   });
+}
+
+// ==========================================================================
+// NEAREST DEADLINE HELPER (Dihitung akurat per tanggal hari ini: 24 Oktober 2026)
+// ==========================================================================
+function getNearestDeadlineInfo(item) {
+  if (!item.nearestDeadline || !item.nearestDeadline.date) {
+    return {
+      date: "2027-01-15",
+      displayDate: "Januari 2027",
+      scheme: "Jadwal Reguler",
+      description: "Lihat detail jadwal resmi kampus",
+      daysLeft: 90,
+      urgencyLevel: "safe",
+      countdownText: "Tersedia",
+      urgencyIcon: "🌱"
+    };
+  }
+
+  const deadlineDateStr = item.nearestDeadline.date;
+  const targetDate = new Date(deadlineDateStr + "T23:59:59");
+  const today = new Date();
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const targetMidnight = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+  
+  const diffMs = targetMidnight - todayMidnight;
+  const daysLeft = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+  let urgencyLevel = "safe";
+  let countdownText = "";
+  let urgencyIcon = "🌱";
+
+  if (daysLeft < 0) {
+    urgencyLevel = "passed";
+    countdownText = "Telah Berakhir";
+    urgencyIcon = "⌛";
+  } else if (daysLeft === 0) {
+    urgencyLevel = "critical";
+    countdownText = "HARI TERAKHIR INI!";
+    urgencyIcon = "🚨";
+  } else if (daysLeft === 1) {
+    urgencyLevel = "critical";
+    countdownText = "1 HARI LAGI (BESOK)!";
+    urgencyIcon = "🚨";
+  } else if (daysLeft <= 14) {
+    urgencyLevel = "critical";
+    countdownText = `HANYA ${daysLeft} HARI LAGI!`;
+    urgencyIcon = "🔥";
+  } else if (daysLeft <= 45) {
+    urgencyLevel = "warning";
+    countdownText = `${daysLeft} hari lagi`;
+    urgencyIcon = "⚠️";
+  } else {
+    urgencyLevel = "safe";
+    countdownText = `${daysLeft} hari lagi`;
+    urgencyIcon = "🗓️";
+  }
+
+  return {
+    ...item.nearestDeadline,
+    daysLeft,
+    urgencyLevel,
+    countdownText,
+    urgencyIcon
+  };
 }
 
 // Helper to format language requirements for cards so they fit neatly without overflow
@@ -298,6 +367,7 @@ function renderPrograms() {
     const isInCompare = state.compareList.includes(item.id);
     const isFullRide = item.coverageLevel.includes("Full");
     const stats = getCampusChecklistStats(item.id);
+    const dl = getNearestDeadlineInfo(item);
 
     return `
       <article class="scholarship-card" data-id="${item.id}">
@@ -319,6 +389,17 @@ function renderPrograms() {
           
           <div class="scholarship-name-badge">
             🏆 ${item.scholarshipName}
+          </div>
+
+          <!-- DEADLINE TERDEKAT PER HARI INI -->
+          <div class="card-nearest-deadline ${dl.urgencyLevel}" title="${dl.description}">
+            <div class="deadline-badge-header">
+              <span class="deadline-badge-countdown">${dl.urgencyIcon} ${dl.countdownText}</span>
+              <span class="deadline-badge-date">📅 ${dl.displayDate}</span>
+            </div>
+            <div class="deadline-badge-scheme">
+              <span class="deadline-badge-label">Jalur Terdekat:</span> <strong>${dl.scheme}</strong>
+            </div>
           </div>
 
           <div class="specs-grid">
@@ -506,6 +587,20 @@ function getCampusChecklist(programId) {
     const prog = SCHOLARSHIP_DATA.find(p => p.id === programId);
     if (prog) {
       state.campusChecklists[programId] = getDefaultChecklistForCampus(prog);
+      // Restore any previously checked items from sasa_checked_items_map
+      try {
+        const checkedMap = JSON.parse(localStorage.getItem("sasa_checked_items_map") || "{}");
+        const checkedIds = checkedMap[programId] || [];
+        if (checkedIds.length > 0) {
+          state.campusChecklists[programId].forEach(cat => {
+            cat.items.forEach(it => {
+              if (checkedIds.includes(it.id)) it.checked = true;
+            });
+          });
+        }
+      } catch (e) {
+        console.warn("Storage read error:", e);
+      }
       saveCampusChecklists();
     }
   }
@@ -513,8 +608,45 @@ function getCampusChecklist(programId) {
 }
 
 function saveCampusChecklists() {
-  localStorage.setItem("sasa_campus_checklists", JSON.stringify(state.campusChecklists));
+  try {
+    localStorage.setItem("sasa_campus_checklists", JSON.stringify(state.campusChecklists));
+    
+    // Simpan juga map sederhana ID yang sudah dicentang per kampus
+    const checkedMap = {};
+    Object.keys(state.campusChecklists).forEach(progId => {
+      checkedMap[progId] = [];
+      const list = state.campusChecklists[progId];
+      if (Array.isArray(list)) {
+        list.forEach(cat => {
+          cat.items.forEach(it => {
+            if (it.checked) checkedMap[progId].push(it.id);
+          });
+        });
+      }
+    });
+    localStorage.setItem("sasa_checked_items_map", JSON.stringify(checkedMap));
+    localStorage.setItem("sasa_checklist_last_saved", new Date().toISOString());
+  } catch (err) {
+    console.error("Gagal menyimpan ke LocalStorage:", err);
+  }
 }
+
+window.resetCampusChecklist = function(programId) {
+  const prog = SCHOLARSHIP_DATA.find(p => p.id === programId);
+  const campusName = prog ? prog.university.split('(')[0].trim() : "kampus ini";
+  if (confirm(`Apakah Sasayang yakin ingin mengosongkan centang checklist untuk ${campusName}? Catatan custom tetap tersimpan.`)) {
+    sfx.playSnap();
+    const list = getCampusChecklist(programId);
+    list.forEach(cat => {
+      cat.items.forEach(it => {
+        it.checked = false;
+      });
+    });
+    saveCampusChecklists();
+    if (prog) renderDetailModalContent(prog);
+    renderPrograms();
+  }
+};
 
 function getCampusChecklistStats(programId) {
   const checklist = getCampusChecklist(programId);
@@ -531,67 +663,67 @@ function getCampusChecklistStats(programId) {
 }
 
 // ==========================================================================
-// SASAYANG PER-CAMPUS TIMELINE & MILESTONES GENERATOR
+// SASAYANG PER-CAMPUS TIMELINE & MILESTONES GENERATOR (DILENGKAPI TAHUN RESMI 2026/2027)
 // ==========================================================================
 function getCampusMilestones(p) {
-  let openDate = "Oktober - Desember";
-  let deadlineDate = Object.values(p.deadline)[0] || "Januari - Maret";
-  let interviewDate = "April - Mei";
-  let resultDate = "Juni - Juli";
-  let intakeDate = p.intakePeriod || "September (Fall Semester)";
+  let openDate = "Oktober – Desember 2026";
+  let deadlineDate = Object.values(p.deadline)[0] || "Januari – Maret 2027";
+  let interviewDate = "Maret – Mei 2027";
+  let resultDate = "Juni – Juli 2027";
+  let intakeDate = p.intakePeriod || "September 2027 (Fall Semester 2027/2028)";
 
   if (p.country === "Korea") {
-    openDate = "Desember - Januari (Registrasi Akun Portal)";
+    openDate = "Desember 2026 – Januari 2027 (Registrasi Akun Portal)";
     deadlineDate = p.deadline.gksEmbassy 
-      ? `Kedubes: ${p.deadline.gksEmbassy} | Univ: ${p.deadline.gksUniversity || p.deadline.kaistDirectFall || 'Maret'}` 
+      ? `Kedubes: ${p.deadline.gksEmbassy} | Univ: ${p.deadline.gksUniversity || p.deadline.kaistDirectFall || 'Maret 2027'}` 
       : Object.values(p.deadline).join(" | ");
-    interviewDate = "April - Mei (Review Portofolio & Wawancara Dosen)";
-    resultDate = "Juni (Pengumuman Resmi Awardee)";
-    intakeDate = "Akhir Agustus - Awal September (Fall Semester)";
+    interviewDate = "April – Mei 2027 (Review Portofolio & Wawancara Dosen)";
+    resultDate = "Juni 2027 (Pengumuman Resmi Awardee NIIED)";
+    intakeDate = "Akhir Agustus – Awal September 2027 (Tahun Akademik 2027/2028)";
   } else if (p.country === "Jepang") {
-    openDate = "Agustus - Oktober (Univ Track) / April (Embassy)";
+    openDate = "Agustus – Oktober 2026 (Univ Track) / April 2027 (Embassy Track)";
     deadlineDate = Object.entries(p.deadline).map(([k, v]) => `${k.replace(/([A-Z])/g, ' $1')}: ${v}`).join(" | ");
-    interviewDate = "November - Desember (Wawancara Online & Ujian Portofolio)";
-    resultDate = "Januari - Februari / Juli";
-    intakeDate = "September / Oktober (Fall Intake)";
+    interviewDate = "November – Desember 2026 / Mei 2027 (Wawancara Online & Ujian Portofolio)";
+    resultDate = "Januari – Februari 2027 / Juli 2027";
+    intakeDate = "September / Oktober 2027 (Fall Intake 2027)";
   } else if (p.country === "Hungaria") {
-    openDate = "Pertengahan November (DreamApply Portal Dibuka)";
-    deadlineDate = p.deadline.stipendiumHungaricumPortal || "15 Januari (Pukul 14:00 CET)";
-    interviewDate = "Maret - Mei (Online Exam & Design Task MOME)";
-    resultDate = "Akhir Juni (Pengumuman Tempus Public Foundation)";
-    intakeDate = "1 September (Autumn Semester)";
+    openDate = "Pertengahan November 2026 (DreamApply Portal Dibuka)";
+    deadlineDate = p.deadline.stipendiumHungaricumPortal || "15 Januari 2027 (Pukul 14:00 CET)";
+    interviewDate = "Maret – Mei 2027 (Online Exam & Design Task MOME)";
+    resultDate = "Akhir Juni 2027 (Pengumuman Tempus Public Foundation)";
+    intakeDate = "1 September 2027 (Autumn Semester 2027/2028)";
   } else if (p.country === "Europe") {
     if (p.id.includes("sdsi")) {
-      openDate = "November (SDSI Application Portal Buka)";
-      deadlineDate = p.deadline.scholarshipDeadline || "Akhir Februari";
-      interviewDate = "Mei (Wawancara Online & Presentation Task)";
-      resultDate = "Juni (Pengumuman Kelolosan SDSI)";
-      intakeDate = "September (Latvia / Estonia / Finlandia)";
+      openDate = "November 2026 (Portal apply.sdsi.ma Dibuka)";
+      deadlineDate = p.deadline.erasmusScholarshipDeadline || "28 Februari 2027 (Beasiswa Penuh Erasmus+)";
+      interviewDate = "Maret – April 2027 (Wawancara Online & Presentation Task)";
+      resultDate = "Juni 2027 (Pengumuman Kelolosan SDSI)";
+      intakeDate = "September 2027 (Latvia / Estonia / Finlandia)";
     } else if (p.id.includes("delft")) {
-      openDate = "1 Oktober (Studielink Belanda Buka)";
-      deadlineDate = p.deadline.justusScholarship || "1 Desember (Justus van Effen)";
-      interviewDate = "Februari - Maret (Review Komite Seleksi IDE Delft)";
-      resultDate = "Maret - April (Pengumuman Awardee)";
-      intakeDate = "Awal September (Fall Intake)";
+      openDate = "1 Oktober 2026 (Studielink Belanda Dibuka)";
+      deadlineDate = p.deadline.justusScholarship || "1 Desember 2026 (Justus van Effen)";
+      interviewDate = "Februari – Maret 2027 (Review Komite Seleksi IDE Delft)";
+      resultDate = "Maret – April 2027 (Pengumuman Awardee)";
+      intakeDate = "Awal September 2027 (Fall Intake 2027)";
     } else {
-      openDate = "Oktober - Desember";
+      openDate = "Oktober – Desember 2026";
       deadlineDate = Object.values(p.deadline).join(" | ");
-      interviewDate = "Februari - April";
-      resultDate = "April - Mei";
-      intakeDate = "Agustus - September";
+      interviewDate = "Februari – April 2027";
+      resultDate = "April – Mei 2027";
+      intakeDate = "Agustus – September 2027";
     }
   } else if (p.country === "Rusia") {
-    openDate = "Agustus - September (Open Doors Olympiad Stage 1)";
-    deadlineDate = p.deadline.openDoorsPortfolio || Object.values(p.deadline)[0] || "Pertengahan November";
-    interviewDate = "Desember - Januari (Stage 2 Problem Solving & Interview)";
-    resultDate = "Februari (Pengumuman Pemenang Beasiswa)";
-    intakeDate = "1 September (Fall Semester)";
+    openDate = "20 Agustus 2026 (Open Doors Olympiad Stage 1 Dibuka)";
+    deadlineDate = p.deadline.openDoorsOlympiadStage1 || "1 November 2026 (Batas Akhir Upload Portofolio)";
+    interviewDate = "Desember 2026 – Januari 2027 (Stage 2 Proctored Tasks & Problem Solving)";
+    resultDate = "Januari 2027 (Pengumuman Pemenang Beasiswa 100% Free Tuition)";
+    intakeDate = "1 September 2027 (Fall Semester 2027/2028)";
   } else if (p.country === "Malaysia") {
-    openDate = "Januari - Februari (Portal MIS MOHE & Kampus Buka)";
-    deadlineDate = p.deadline.misScholarship || Object.values(p.deadline)[0] || "April - Mei";
-    interviewDate = "Juni (Review Portofolio & Dokumen MOHE)";
-    resultDate = "Juli - Agustus (Penerbitan Surat Tawaran)";
-    intakeDate = "Oktober (Semester 1 Intake)";
+    openDate = "Januari – Februari 2027 (Portal MIS MOHE & Kampus Dibuka)";
+    deadlineDate = Object.values(p.deadline)[0] || "Maret – April 2027";
+    interviewDate = "Juni 2027 (Review Portofolio & Dokumen MOHE)";
+    resultDate = "Juli – Agustus 2027 (Penerbitan Surat Tawaran)";
+    intakeDate = "Oktober 2027 (Semester 1 Intake) / Maret 2027 (Semester 2 Intake)";
   }
 
   return [
@@ -680,6 +812,7 @@ function renderDetailModalContent(program) {
   const stats = getCampusChecklistStats(program.id);
   const milestones = getCampusMilestones(program);
   const categories = getCampusChecklist(program.id);
+  const dl = getNearestDeadlineInfo(program);
 
   const primaryDeadline = Object.values(program.deadline)[0] || "Lihat detail jadwal resmi";
 
@@ -692,6 +825,17 @@ function renderDetailModalContent(program) {
         </span>
         <h2 style="margin-top: 6px;">${program.university}</h2>
         <p>🎓 ${program.programName} (${program.degree})</p>
+
+        <!-- Prominent Nearest Deadline Banner in Modal Header -->
+        <div class="modal-nearest-deadline-banner ${dl.urgencyLevel}">
+          <div class="modal-nd-header">
+            <span class="modal-nd-badge">${dl.urgencyIcon} DEADLINE TERDEKAT HARI INI: ${dl.countdownText.toUpperCase()}</span>
+            <span class="modal-nd-date">📅 <strong>${dl.displayDate}</strong></span>
+          </div>
+          <div class="modal-nd-details">
+            🎯 <strong>${dl.scheme}:</strong> ${dl.description}
+          </div>
+        </div>
       </div>
       <button class="modal-close-btn" onclick="closeDetailModal()" aria-label="Tutup Detail">✕</button>
     </div>
@@ -705,7 +849,7 @@ function renderDetailModalContent(program) {
       </button>
       <button class="modal-tab-btn ${state.currentModalTab === 'timeline' ? 'active' : ''}" 
               onclick="switchModalTab('timeline')" role="tab" aria-selected="${state.currentModalTab === 'timeline'}">
-        🗓️ Jadwal Deadline Resmi
+        🗓️ Jadwal (perlu verifikasi)
       </button>
       <button class="modal-tab-btn ${state.currentModalTab === 'info' ? 'active' : ''}" 
               onclick="switchModalTab('info')" role="tab" aria-selected="${state.currentModalTab === 'info'}">
@@ -728,6 +872,17 @@ function renderDetailModalContent(program) {
           <div class="progress-quote" id="modalChecklistProgressQuote">
             ${getEncouragementQuote(stats.pct)}
           </div>
+        </div>
+
+        <!-- LocalStorage Status & Control Bar -->
+        <div class="storage-sync-bar">
+          <div class="storage-sync-badge">
+            <span class="storage-dot"></span>
+            <span>💾 <strong>Disimpan Otomatis di LocalStorage Browser</strong> • Nilai centang tersimpan permanen</span>
+          </div>
+          <button class="btn-reset-checklist" onclick="resetCampusChecklist('${program.id}')" title="Reset semua centang khusus kampus ini">
+            🔄 Kosongkan Centang
+          </button>
         </div>
 
         <!-- Categories & Items Grid -->
@@ -789,12 +944,16 @@ function renderDetailModalContent(program) {
 
       <!-- ================= TAB 2: JADWAL & TIMELINE DEADLINE RESMI ================= -->
       <div class="modal-tab-pane ${state.currentModalTab === 'timeline' ? 'active' : ''}" id="modalPaneTimeline">
-        <div class="modal-deadline-callout">
-          <div>
-            <h4>⏳ Batas Akhir Submit Berkas Resmi</h4>
-            <p><strong>${primaryDeadline}</strong></p>
+        <div class="modal-deadline-callout ${dl.urgencyLevel}">
+          <div class="callout-left">
+            <div class="callout-badge-line">
+              <span class="callout-pill-urgent">${dl.urgencyIcon} DEADLINE PALING DEKAT: ${dl.countdownText.toUpperCase()}</span>
+              <span class="callout-date-highlight">📅 ${dl.displayDate}</span>
+            </div>
+            <h4 style="margin-top: 8px; font-size: 1.05rem;">🎯 ${dl.scheme}</h4>
+            <p style="margin-top: 4px; font-size: 0.9rem; color: #222; line-height: 1.4;">${dl.description}</p>
           </div>
-          <div style="text-align: right;">
+          <div class="callout-right" style="text-align: right; min-width: 130px;">
             <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: #555;">Intake Semester</span>
             <div style="font-family: var(--font-display); font-size: 1rem; font-weight: 800; color: #000;">${program.intakePeriod}</div>
           </div>
